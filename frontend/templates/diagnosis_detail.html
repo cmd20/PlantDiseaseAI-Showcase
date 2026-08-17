@@ -1,0 +1,663 @@
+{% extends "base.html" %}
+{% block title %}تشخيص #{{ diagnosis['id'] }} — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}
+<a href="/history_page" data-ar="السجل" data-en="History">السجل</a>
+<span>/</span>
+<span>#{{ diagnosis['id'] }}</span>
+{% endblock %}
+
+{% block content %}
+{% set meta = diagnosis['metadata'] %}
+{% set treatment = meta.get('treatment') or (catalog_item['treatment'] if catalog_item else '—') %}
+{% set recoverability = meta.get('recoverability') or (catalog_item['recoverability'] if catalog_item else '—') %}
+{% set timing = meta.get('timing_ms') or {} %}
+{% set model_info = meta.get('model_info') or {} %}
+
+<section class="diagnosis-command-header">
+  <div>
+    <span class="eyebrow">
+      <span class="live-dot"></span>
+      <span data-ar="مركز التشخيص الذكي" data-en="DIAGNOSIS INTELLIGENCE CENTER">مركز التشخيص الذكي</span>
+    </span>
+
+    <h1>{{ diagnosis['parsed']['plant'] }} — {{ diagnosis['parsed']['condition'] }}</h1>
+
+    <div class="diagnosis-header-meta">
+      <span class="badge {% if diagnosis['is_healthy'] %}good{% else %}warn{% endif %}">
+        {% if diagnosis['is_healthy'] %}
+        <span data-ar="تصنيف سليم" data-en="Healthy classification">تصنيف سليم</span>
+        {% else %}
+        <span data-ar="حالة محتملة" data-en="Possible condition">حالة محتملة</span>
+        {% endif %}
+      </span>
+
+      <span class="badge {% if diagnosis['reliability']['key'] in ['very_high','high'] %}good{% elif diagnosis['reliability']['key']=='medium' %}warn{% else %}bad{% endif %}">
+        <span data-ar="{{ diagnosis['reliability']['ar'] }}" data-en="{{ diagnosis['reliability']['en'] }}">{{ diagnosis['reliability']['ar'] }}</span>
+      </span>
+
+      {% if diagnosis['plant_nickname'] %}
+      <a class="badge blue diagnosis-linked-badge" href="/plants/{{ diagnosis['plant_id'] }}">
+        🌿 {{ diagnosis['plant_nickname'] }}
+      </a>
+      {% endif %}
+
+      <span class="diagnosis-date">{{ diagnosis['timestamp'] }}</span>
+    </div>
+  </div>
+
+  <div class="diagnosis-command-actions">
+    <button
+      class="btn btn-secondary btn-sm"
+      id="copyDiagnosisSummary"
+      type="button"
+      data-diagnosis-id="{{ diagnosis['id'] }}"
+      data-plant="{{ diagnosis['parsed']['plant'] }}"
+      data-condition="{{ diagnosis['parsed']['condition'] }}"
+      data-reliability-ar="{{ diagnosis['reliability']['ar'] }}"
+      data-reliability-en="{{ diagnosis['reliability']['en'] }}"
+      data-model-score="{{ diagnosis['confidence'] }}"
+      data-ar="نسخ الملخص"
+      data-en="Copy summary">
+      نسخ الملخص
+    </button>
+
+    <a
+      class="btn btn-secondary btn-sm"
+      href="/diagnosis/{{ diagnosis['id'] }}/report"
+      target="_blank"
+      data-ar="تقرير PDF"
+      data-en="PDF report">
+      تقرير PDF
+    </a>
+
+    <a
+      class="btn btn-primary btn-sm"
+      href="/predict_page{% if diagnosis['plant_id'] %}?plant_id={{ diagnosis['plant_id'] }}{% endif %}"
+      data-ar="فحص جديد"
+      data-en="New scan">
+      فحص جديد
+    </a>
+  </div>
+</section>
+
+<section class="diagnosis-hero-grid">
+  <article class="diagnosis-image-panel">
+    <div class="diagnosis-image-head">
+      <div>
+        <small data-ar="الصورة التي تم تحليلها" data-en="Analyzed image">الصورة التي تم تحليلها</small>
+        <strong data-ar="فحص #{{ diagnosis['id'] }}" data-en="Scan #{{ diagnosis['id'] }}">فحص #{{ diagnosis['id'] }}</strong>
+      </div>
+
+      <span class="badge">
+        {% if meta.get('source') == 'smart_camera' %}
+        <span data-ar="الكاميرا الذكية" data-en="Smart Camera">الكاميرا الذكية</span>
+        {% else %}
+        <span data-ar="صورة مرفوعة" data-en="Uploaded image">صورة مرفوعة</span>
+        {% endif %}
+      </span>
+    </div>
+
+    <img
+      class="diagnosis-main-image"
+      src="/media/diagnosis/{{ diagnosis['id'] }}"
+      alt="{{ diagnosis['parsed']['plant'] }} — {{ diagnosis['parsed']['condition'] }}">
+
+    {% if meta.get('source') == 'smart_camera' and meta.get('camera_preprocess', {}).get('selected') and meta.get('camera_preprocess', {}).get('selected') != 'full_frame' %}
+    <div class="diagnosis-image-note">
+      <span>✓</span>
+      <p data-ar="تم تحسين إطار الكاميرا تلقائيًا واستخدام أقرب قصّة اجتازت حارس الورقة قبل التصنيف." data-en="The camera frame was automatically optimized and the strongest crop that passed Leaf Guard was used for classification.">
+        تم تحسين إطار الكاميرا تلقائيًا واستخدام أقرب قصّة اجتازت حارس الورقة قبل التصنيف.
+      </p>
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="diagnosis-decision-panel">
+    <div class="decision-top">
+      <div>
+        <small data-ar="النتيجة الأساسية" data-en="Primary result">النتيجة الأساسية</small>
+        <h2>{{ diagnosis['parsed']['plant'] }}</h2>
+        <h3>{{ diagnosis['parsed']['condition'] }}</h3>
+      </div>
+
+      <div class="decision-reliability {% if diagnosis['reliability']['key'] in ['very_high','high'] %}strong{% elif diagnosis['reliability']['key']=='medium' %}medium{% else %}review{% endif %}">
+        <small data-ar="موثوقية النتيجة" data-en="Result reliability">موثوقية النتيجة</small>
+        <strong data-ar="{{ diagnosis['reliability']['ar'] }}" data-en="{{ diagnosis['reliability']['en'] }}">{{ diagnosis['reliability']['ar'] }}</strong>
+        <span><span data-ar="درجة النموذج" data-en="Model score">درجة النموذج</span> {{ diagnosis['confidence'] }}</span>
+      </div>
+    </div>
+
+    <div class="decision-evidence {% if evidence['level']=='strong' %}strong{% elif evidence['level']=='medium' %}medium{% else %}review{% endif %}">
+      <div class="decision-evidence-icon">
+        {% if evidence['level']=='strong' %}✓{% elif evidence['level']=='medium' %}≈{% else %}!{% endif %}
+      </div>
+      <div>
+        <small data-ar="اتفاق إشارات النظام" data-en="System signal agreement">اتفاق إشارات النظام</small>
+        <strong data-ar="{{ evidence['label_ar'] }}" data-en="{{ evidence['label_en'] }}">{{ evidence['label_ar'] }}</strong>
+        <span>{{ evidence['strong_count'] }}/{{ evidence['total'] }} <span data-ar="إشارات قوية" data-en="strong signals">إشارات قوية</span></span>
+      </div>
+    </div>
+
+    <div class="diagnosis-primary-stats">
+      <div>
+        <small data-ar="ملاءمة صورة الورقة" data-en="Leaf-image suitability">ملاءمة صورة الورقة</small>
+        <strong>{% if diagnosis['leaf_guard_score'] is not none %}{{ diagnosis['leaf_guard_score'] }}%{% else %}—{% endif %}</strong>
+        <span data-ar="حارس الورقة" data-en="Leaf Guard">حارس الورقة</span>
+      </div>
+
+      <div>
+        <small data-ar="البديل الأقرب" data-en="Nearest alternative">البديل الأقرب</small>
+        <strong>{{ diagnosis['second_parsed']['condition'] }}</strong>
+        <span>{{ diagnosis['second_confidence'] or '—' }}</span>
+      </div>
+
+      <div>
+        <small data-ar="عدد الفئات المدعومة" data-en="Supported classes">عدد الفئات المدعومة</small>
+        <strong>54</strong>
+        <span data-ar="ضمن نطاق النموذج" data-en="within model scope">ضمن نطاق النموذج</span>
+      </div>
+    </div>
+
+    <div class="diagnosis-score-warning">
+      <span>i</span>
+      <p data-ar="درجة النموذج تقيس قوة قرار المصنف داخل الفئات التي يعرفها، وليست نسبة شدة المرض أو مساحة الإصابة." data-en="The model score measures classifier confidence within supported classes; it is not disease severity or affected area.">
+        درجة النموذج تقيس قوة قرار المصنف داخل الفئات التي يعرفها، وليست نسبة شدة المرض أو مساحة الإصابة.
+      </p>
+    </div>
+  </article>
+</section>
+
+{% if diagnosis['plant_nickname'] and followup %}
+<section class="diagnosis-followup-banner {% if followup['same_class'] %}stable{% else %}changed{% endif %}">
+  <div class="diagnosis-followup-icon">↻</div>
+  <div>
+    <small data-ar="يوجد فحص سابق لهذه النبتة" data-en="A previous scan exists for this plant">يوجد فحص سابق لهذه النبتة</small>
+    <strong data-ar="{{ followup['state_label_ar'] }}" data-en="{{ followup['state_label_en'] }}">{{ followup['state_label_ar'] }}</strong>
+    <p data-ar="{{ followup['summary_ar'] }}" data-en="{{ followup['summary_en'] }}">{{ followup['summary_ar'] }}</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="/plants/{{ diagnosis['plant_id'] }}/compare?a={{ previous_diagnosis['id'] }}&b={{ diagnosis['id'] }}" data-ar="مقارنة الفحصين" data-en="Compare scans">مقارنة الفحصين</a>
+</section>
+{% endif %}
+
+<div class="grid-2 platform-grid diagnosis-action-grid">
+  <section class="panel v8-panel diagnosis-next-actions">
+    <div class="section-bar compact-section-bar">
+      <div>
+        <span class="eyebrow" data-ar="خطة واضحة" data-en="ACTION PLAN">خطة واضحة</span>
+        <h2 data-ar="ماذا أفعل الآن؟" data-en="What should I do now?">ماذا أفعل الآن؟</h2>
+      </div>
+    </div>
+
+    <div class="action-step-list">
+      {% if diagnosis['is_healthy'] %}
+      <div class="action-step">
+        <span>1</span>
+        <div>
+          <strong data-ar="استمر على العناية الحالية" data-en="Continue current care">استمر على العناية الحالية</strong>
+          <p data-ar="لا تظهر من الفئات المدعومة علامة مرضية واضحة في هذه الصورة. راقب أي تغير جديد بدل تغيير برنامج العناية بسبب هذه النتيجة وحدها." data-en="No clear supported disease class is visible in this image. Monitor for new changes rather than changing care based on this result alone.">لا تظهر من الفئات المدعومة علامة مرضية واضحة في هذه الصورة. راقب أي تغير جديد بدل تغيير برنامج العناية بسبب هذه النتيجة وحدها.</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>2</span>
+        <div>
+          <strong data-ar="وثّق نفس زاوية التصوير" data-en="Keep a consistent photo angle">وثّق نفس زاوية التصوير</strong>
+          <p data-ar="إذا كانت النبتة محفوظة في «نباتاتي»، أعد التصوير من زاوية مشابهة حتى تصبح المقارنة الزمنية أكثر فائدة." data-en="If the plant is saved in My Plants, reuse a similar angle so longitudinal comparisons are more useful.">إذا كانت النبتة محفوظة في «نباتاتي»، أعد التصوير من زاوية مشابهة حتى تصبح المقارنة الزمنية أكثر فائدة.</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>3</span>
+        <div>
+          <strong data-ar="أعد الفحص عند ظهور تغير" data-en="Re-scan if something changes">أعد الفحص عند ظهور تغير</strong>
+          <p data-ar="يمكنك إجراء فحص متابعة بعد فترة أو فور ظهور بقع، اصفرار، تجعد أو تغير ملحوظ." data-en="Run a follow-up scan later or when spots, yellowing, curling, or another visible change appears.">يمكنك إجراء فحص متابعة بعد فترة أو فور ظهور بقع، اصفرار، تجعد أو تغير ملحوظ.</p>
+        </div>
+      </div>
+      {% elif nutrient_warning %}
+      <div class="action-step warning-step">
+        <span>1</span>
+        <div>
+          <strong data-ar="اعتبرها إشارة بصرية لنقص عنصر" data-en="Treat this as a visual nutrient-deficiency signal">اعتبرها إشارة بصرية لنقص عنصر</strong>
+          <p data-ar="فئات نقص العناصر في القهوة قد تتشابه بصريًا، وبعضها لديه عينات تحقق محدودة. لا تعتمد على الصورة وحدها لتحديد العنصر أو الجرعة." data-en="Coffee nutrient-deficiency classes can look visually similar and some have limited validation support. Do not use the image alone to select a nutrient or dose.">فئات نقص العناصر في القهوة قد تتشابه بصريًا، وبعضها لديه عينات تحقق محدودة. لا تعتمد على الصورة وحدها لتحديد العنصر أو الجرعة.</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>2</span>
+        <div>
+          <strong data-ar="أكد النقص بتحليل تربة أو أنسجة" data-en="Confirm with soil or tissue testing">أكد النقص بتحليل تربة أو أنسجة</strong>
+          <p>{{ treatment }}</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>3</span>
+        <div>
+          <strong data-ar="أعد التصوير بعد المتابعة" data-en="Re-scan after follow-up">أعد التصوير بعد المتابعة</strong>
+          <p data-ar="احتفظ بنفس النبتة داخل «نباتاتي» وسجل أي تسميد أو إجراء حتى يظهر بجانب الفحوصات في الخط الزمني." data-en="Keep the same plant in My Plants and log fertilizer or care actions so they appear beside scans in the timeline.">احتفظ بنفس النبتة داخل «نباتاتي» وسجل أي تسميد أو إجراء حتى يظهر بجانب الفحوصات في الخط الزمني.</p>
+        </div>
+      </div>
+      {% else %}
+      <div class="action-step">
+        <span>1</span>
+        <div>
+          <strong data-ar="راجع النبتة كاملة وليس الورقة فقط" data-en="Inspect the whole plant, not only this leaf">راجع النبتة كاملة وليس الورقة فقط</strong>
+          <p data-ar="افحص الأوراق الأخرى والسطح السفلي والساق وانتشار الأعراض. الصورة الواحدة لا تقيس شدة الإصابة على كامل النبتة." data-en="Inspect other leaves, undersides, stems, and symptom spread. One image cannot measure severity across the whole plant.">افحص الأوراق الأخرى والسطح السفلي والساق وانتشار الأعراض. الصورة الواحدة لا تقيس شدة الإصابة على كامل النبتة.</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>2</span>
+        <div>
+          <strong data-ar="اتبع الإرشاد العام لهذه الحالة" data-en="Use the general guidance for this condition">اتبع الإرشاد العام لهذه الحالة</strong>
+          <p>{{ treatment }}</p>
+        </div>
+      </div>
+      <div class="action-step">
+        <span>3</span>
+        <div>
+          <strong data-ar="وثّق فحص متابعة" data-en="Document a follow-up scan">وثّق فحص متابعة</strong>
+          <p data-ar="إذا كانت النبتة مرتبطة بملف محفوظ، أعد الفحص لاحقًا وقارن التصنيف وGrad-CAM وثبات إشارات النموذج عبر الزمن." data-en="If this scan is linked to a saved plant, run another scan later and compare class, Grad-CAM, and model-signal stability over time.">إذا كانت النبتة مرتبطة بملف محفوظ، أعد الفحص لاحقًا وقارن التصنيف وGrad-CAM وثبات إشارات النموذج عبر الزمن.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="diagnosis-recovery-note">
+      <strong data-ar="المتابعة:" data-en="Follow-up:">المتابعة:</strong>
+      <span>{{ recoverability }}</span>
+    </div>
+  </section>
+
+  <section class="panel v8-panel diagnosis-plant-link-card">
+    <div class="section-bar compact-section-bar">
+      <div>
+        <span class="eyebrow" data-ar="استمرارية المتابعة" data-en="LONGITUDINAL TRACKING">استمرارية المتابعة</span>
+        <h2 data-ar="اربط الفحص بنبتتك" data-en="Link this scan to your plant">اربط الفحص بنبتتك</h2>
+        <p data-ar="الربط يفعّل الخط الزمني، سجل العناية، ومقارنة الفحوصات لنفس النبتة." data-en="Linking enables the timeline, care journal, and scan comparison for the same plant.">الربط يفعّل الخط الزمني، سجل العناية، ومقارنة الفحوصات لنفس النبتة.</p>
+      </div>
+    </div>
+
+    {% if diagnosis['plant_nickname'] %}
+    <a class="linked-plant-card" href="/plants/{{ diagnosis['plant_id'] }}">
+      <span class="linked-plant-icon">🌿</span>
+      <div>
+        <small data-ar="مرتبط حاليًا" data-en="Currently linked">مرتبط حاليًا</small>
+        <strong>{{ diagnosis['plant_nickname'] }}</strong>
+        <span>{{ diagnosis['plant_species'] }}</span>
+      </div>
+      <span>←</span>
+    </a>
+    {% else %}
+    <div class="diagnosis-unlinked-state">
+      <span>＋</span>
+      <div>
+        <strong data-ar="هذا الفحص غير مربوط بنبتة" data-en="This scan is not linked to a plant">هذا الفحص غير مربوط بنبتة</strong>
+        <small data-ar="اختر نبتة محفوظة أدناه. إذا لم تكن موجودة، أضفها من صفحة نباتاتي." data-en="Choose a saved plant below. If it does not exist yet, add it from My Plants.">اختر نبتة محفوظة أدناه. إذا لم تكن موجودة، أضفها من صفحة نباتاتي.</small>
+      </div>
+    </div>
+    {% endif %}
+
+    <label class="v8-field" style="margin-top:10px">
+      <span data-ar="النبتة المرتبطة" data-en="Linked plant">النبتة المرتبطة</span>
+      <select class="v8-select" id="detailPlantSelect" data-diagnosis-id="{{ diagnosis['id'] }}">
+        <option value="" data-ar="بدون ربط" data-en="Not linked">بدون ربط</option>
+        {% for p in plants %}
+        <option value="{{ p['id'] }}" {% if diagnosis['plant_id']==p['id'] %}selected{% endif %}>{{ p['nickname'] }} — {{ p['species'] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div class="diagnosis-link-actions">
+      <a class="btn btn-secondary btn-sm" href="/plants" data-ar="فتح نباتاتي" data-en="Open My Plants">فتح نباتاتي</a>
+      {% if diagnosis['plant_id'] %}
+      <a class="btn btn-primary btn-sm" href="/plants/{{ diagnosis['plant_id'] }}" data-ar="فتح ملف النبتة" data-en="Open plant profile">فتح ملف النبتة</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="section-bar diagnosis-section-heading">
+  <div>
+    <span class="eyebrow" data-ar="احتمالات النموذج" data-en="MODEL CANDIDATES">احتمالات النموذج</span>
+    <h2 data-ar="أقرب النتائج التي فكر فيها النموذج" data-en="Closest model candidates">أقرب النتائج التي فكر فيها النموذج</h2>
+    <p data-ar="هذه القائمة تساعد على فهم البدائل. النسب هي درجات داخل النموذج وليست احتمالات مرض سريرية." data-en="This list helps explain alternatives. Scores are model outputs, not clinical disease probabilities.">هذه القائمة تساعد على فهم البدائل. النسب هي درجات داخل النموذج وليست احتمالات مرض سريرية.</p>
+  </div>
+</div>
+
+<div class="diagnosis-candidate-list">
+  {% for item in top_predictions %}
+  <a class="diagnosis-candidate {% if loop.first %}primary{% endif %}" href="{{ url_for('disease_detail', class_name=item['class_name']) }}">
+    <span class="candidate-rank">{{ loop.index }}</span>
+    <div class="candidate-copy">
+      <small>{{ item['plant'] }}</small>
+      <strong>{{ item['name'] }}</strong>
+      <div class="candidate-track">
+        <i style="width:{{ [item['confidence'], 100]|min }}%"></i>
+      </div>
+    </div>
+    <div class="candidate-score">
+      <strong>{{ item['confidence'] }}%</strong>
+      {% if loop.first %}
+      <small data-ar="النتيجة المختارة" data-en="Selected result">النتيجة المختارة</small>
+      {% else %}
+      <small data-ar="بديل" data-en="Alternative">بديل</small>
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if reference_images %}
+<div class="section-bar diagnosis-section-heading">
+  <div>
+    <span class="eyebrow" data-ar="مرجع بصري" data-en="VISUAL REFERENCE">مرجع بصري</span>
+    <h2 data-ar="صور مرجعية لنفس الفئة" data-en="Reference images for the same class">صور مرجعية لنفس الفئة</h2>
+    <p data-ar="أمثلة حقيقية من بيانات مشروعك. استخدمها للمقارنة البصرية فقط؛ اختلاف الخلفية أو الإضاءة طبيعي." data-en="Real examples from your project dataset. Use them only as visual references; background and lighting may differ.">أمثلة حقيقية من بيانات مشروعك. استخدمها للمقارنة البصرية فقط؛ اختلاف الخلفية أو الإضاءة طبيعي.</p>
+  </div>
+
+  {% if diagnosis['class_name'] %}
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('disease_detail', class_name=diagnosis['class_name']) }}" data-ar="فتح ملف الحالة" data-en="Open condition profile">فتح ملف الحالة</a>
+  {% endif %}
+</div>
+
+<div class="diagnosis-reference-strip">
+  {% for image in reference_images %}
+  <a class="diagnosis-reference-card" href="{{ image['url'] }}" target="_blank" rel="noopener">
+    <img src="{{ image['url'] }}" alt="" loading="lazy">
+    <span>
+      {% if image['split']=='valid' %}
+      <span data-ar="تحقق" data-en="Validation">تحقق</span>
+      {% else %}
+      <span data-ar="تدريب" data-en="Training">تدريب</span>
+      {% endif %}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if diagnosis['gradcam_url'] %}
+<div class="section-bar diagnosis-section-heading">
+  <div>
+    <span class="eyebrow">Grad-CAM</span>
+    <h2 data-ar="أين ركّز النموذج داخل الصورة؟" data-en="Where did the model focus?">أين ركّز النموذج داخل الصورة؟</h2>
+    <p data-ar="الخريطة تعرض مناطق ساهمت أكثر في قرار النموذج. لا تمثل مساحة المرض ولا تثبت السبب." data-en="The map highlights regions that contributed more to the model decision. It is not disease area and does not prove causality.">الخريطة تعرض مناطق ساهمت أكثر في قرار النموذج. لا تمثل مساحة المرض ولا تثبت السبب.</p>
+  </div>
+</div>
+
+<section class="diagnosis-gradcam-grid">
+  <figure>
+    <figcaption>
+      <strong data-ar="الصورة الأصلية" data-en="Original image">الصورة الأصلية</strong>
+      <span data-ar="المدخل المستخدم في التشخيص" data-en="Input used for diagnosis">المدخل المستخدم في التشخيص</span>
+    </figcaption>
+    <img src="/media/diagnosis/{{ diagnosis['id'] }}" alt="">
+  </figure>
+
+  <figure>
+    <figcaption>
+      <strong data-ar="خريطة تركيز النموذج" data-en="Model attention map">خريطة تركيز النموذج</strong>
+      <span data-ar="تفسير بصري تقريبي" data-en="Approximate visual explanation">تفسير بصري تقريبي</span>
+    </figcaption>
+    <img src="{{ diagnosis['gradcam_url'] }}" alt="">
+  </figure>
+</section>
+{% endif %}
+
+<div class="grid-2 platform-grid diagnosis-quality-grid">
+  <section class="panel v8-panel">
+    <div class="section-bar compact-section-bar">
+      <div>
+        <span class="eyebrow" data-ar="جودة الفئة" data-en="CLASS QUALITY">جودة الفئة</span>
+        <h2 data-ar="أداء النموذج على هذه الفئة" data-en="Model performance for this class">أداء النموذج على هذه الفئة</h2>
+        <p data-ar="هذه مقاييس من بيانات التحقق، وليست نتيجة هذه الصورة نفسها." data-en="These metrics come from the validation set, not from this individual image.">هذه مقاييس من بيانات التحقق، وليست نتيجة هذه الصورة نفسها.</p>
+      </div>
+    </div>
+
+    {% if class_metrics %}
+    <div class="diagnosis-metric-grid">
+      <div>
+        <small data-ar="دقة التنبؤ" data-en="Precision">دقة التنبؤ</small>
+        <strong>{{ ((class_metrics.get('precision', 0)|float) * 100)|round(1) }}%</strong>
+      </div>
+      <div>
+        <small data-ar="الاسترجاع" data-en="Recall">الاسترجاع</small>
+        <strong>{{ ((class_metrics.get('recall', 0)|float) * 100)|round(1) }}%</strong>
+      </div>
+      <div>
+        <small data-ar="مؤشر F1" data-en="F1 score">مؤشر F1</small>
+        <strong>{{ ((class_metrics.get('f1_score', class_metrics.get('f1', 0))|float) * 100)|round(1) }}%</strong>
+      </div>
+      <div>
+        <small data-ar="عينات التحقق" data-en="Validation support">عينات التحقق</small>
+        <strong>{{ class_support if class_support is not none else '—' }}</strong>
+      </div>
+    </div>
+
+    {% if limited_support %}
+    <div class="notice-v8 warn" style="margin-top:10px">
+      <strong data-ar="تنبيه جودة البيانات:" data-en="Data-quality note:">تنبيه جودة البيانات:</strong>
+      <span data-ar="هذه الفئة لديها عدد محدود من عينات التحقق، لذلك يجب تفسير نتيجتها بحذر أكبر." data-en="This class has limited validation support, so its result should be interpreted more cautiously.">هذه الفئة لديها عدد محدود من عينات التحقق، لذلك يجب تفسير نتيجتها بحذر أكبر.</span>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-v8" data-ar="لا توجد مقاييس تفصيلية محفوظة لهذه الفئة." data-en="No detailed class metrics are available.">لا توجد مقاييس تفصيلية محفوظة لهذه الفئة.</div>
+    {% endif %}
+  </section>
+
+  <section class="panel v8-panel">
+    <div class="section-bar compact-section-bar">
+      <div>
+        <span class="eyebrow" data-ar="الأدلة" data-en="EVIDENCE">الأدلة</span>
+        <h2 data-ar="كيف وصل النظام إلى قرار قابل للنشر؟" data-en="Why was this result accepted?">كيف وصل النظام إلى قرار قابل للنشر؟</h2>
+        <p data-ar="هذه إشارات دعم مستقلة نسبيًا. لا يتم تحويلها إلى احتمال طبي أو نسبة شدة." data-en="These are supporting signals. They are not converted into medical probability or disease severity.">هذه إشارات دعم مستقلة نسبيًا. لا يتم تحويلها إلى احتمال طبي أو نسبة شدة.</p>
+      </div>
+    </div>
+
+    <div class="diagnosis-evidence-list">
+      {% for signal in evidence['signals'] %}
+      <div class="diagnosis-evidence-row {{ signal['state'] }}">
+        <span class="evidence-dot"></span>
+        <div>
+          <small data-ar="{{ signal['label_ar'] }}" data-en="{{ signal['label_en'] }}">{{ signal['label_ar'] }}</small>
+          <strong>{{ signal['value'] }}</strong>
+        </div>
+        <span class="evidence-state">
+          {% if signal['state']=='strong' %}
+          <span data-ar="قوي" data-en="Strong">قوي</span>
+          {% elif signal['state']=='medium' %}
+          <span data-ar="متوسط" data-en="Medium">متوسط</span>
+          {% else %}
+          <span data-ar="مراجعة" data-en="Review">مراجعة</span>
+          {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% if diagnosis['weather'] %}
+<section class="panel v8-panel diagnosis-weather-card">
+  <div class="section-bar compact-section-bar">
+    <div>
+      <span class="eyebrow" data-ar="سياق إضافي" data-en="CONTEXT">سياق إضافي</span>
+      <h2 data-ar="الطقس وقت الفحص" data-en="Weather at scan time">الطقس وقت الفحص</h2>
+      <p data-ar="الطقس سياق للمراجعة فقط ولم يدخل في قرار مصنف الصورة." data-en="Weather is review context only and was not used by the image classifier.">الطقس سياق للمراجعة فقط ولم يدخل في قرار مصنف الصورة.</p>
+    </div>
+  </div>
+
+  <div class="diagnosis-weather-grid">
+    <div>
+      <small data-ar="الحرارة" data-en="Temperature">الحرارة</small>
+      <strong>{{ diagnosis['weather'].get('temperature_c', '—') }}{% if diagnosis['weather'].get('temperature_c') is not none %}°C{% endif %}</strong>
+    </div>
+    <div>
+      <small data-ar="الرطوبة" data-en="Humidity">الرطوبة</small>
+      <strong>{{ diagnosis['weather'].get('relative_humidity_pct', '—') }}{% if diagnosis['weather'].get('relative_humidity_pct') is not none %}%{% endif %}</strong>
+    </div>
+    <div>
+      <small data-ar="المصدر" data-en="Source">المصدر</small>
+      <strong>Open-Meteo</strong>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel v8-panel pro-only diagnosis-pro-panel">
+  <div class="section-bar compact-section-bar">
+    <div>
+      <span class="eyebrow">PRO</span>
+      <h2 data-ar="تفاصيل النموذج المتقدمة" data-en="Advanced model details">تفاصيل النموذج المتقدمة</h2>
+      <p data-ar="مقاييس قابلة للقراءة للمستخدم المتقدم، بدون JSON أو أكواد خام." data-en="Readable advanced metrics without raw JSON or code dumps.">مقاييس قابلة للقراءة للمستخدم المتقدم، بدون JSON أو أكواد خام.</p>
+    </div>
+    <span class="badge blue">PRO</span>
+  </div>
+
+  <div class="technical-signal-grid diagnosis-tech-grid">
+    <div class="technical-signal">
+      <small data-ar="ثبات نفس التشخيص عبر التحويلات" data-en="Exact TTA agreement">ثبات نفس التشخيص عبر التحويلات</small>
+      <strong>{% if meta.get('exact_tta_agreement') is not none %}{{ (meta.get('exact_tta_agreement') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+    </div>
+
+    <div class="technical-signal">
+      <small data-ar="ثبات نوع النبات" data-en="Plant TTA agreement">ثبات نوع النبات</small>
+      <strong>{% if meta.get('plant_tta_agreement') is not none %}{{ (meta.get('plant_tta_agreement') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+    </div>
+
+    <div class="technical-signal">
+      <small data-ar="هامش القرار" data-en="Prediction margin">هامش القرار</small>
+      <strong>{% if meta.get('prediction_margin') is not none %}{{ meta.get('prediction_margin')|round(2) }}{% else %}—{% endif %}</strong>
+    </div>
+
+    <div class="technical-signal">
+      <small data-ar="تشابه الميزات مع بيانات النموذج" data-en="Feature similarity">تشابه الميزات مع بيانات النموذج</small>
+      <strong>{% if meta.get('feature_similarity') is not none %}{{ (meta.get('feature_similarity') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+    </div>
+
+    <div class="technical-signal">
+      <small data-ar="عدم اليقين" data-en="Uncertainty">عدم اليقين</small>
+      <strong>
+        {% if meta.get('uncertainty_entropy') is not none %}
+          {% if meta.get('uncertainty_entropy') < 0.15 %}
+          <span data-ar="منخفض" data-en="Low">منخفض</span>
+          {% elif meta.get('uncertainty_entropy') < 0.5 %}
+          <span data-ar="متوسط" data-en="Medium">متوسط</span>
+          {% else %}
+          <span data-ar="مرتفع" data-en="High">مرتفع</span>
+          {% endif %}
+        {% else %}—{% endif %}
+      </strong>
+    </div>
+
+    <div class="technical-signal">
+      <small data-ar="ملف الرفض خارج النطاق" data-en="OOD rejection profile">ملف الرفض خارج النطاق</small>
+      <strong>
+        {% if meta.get('used_rejection_profile') %}
+        <span data-ar="مستخدم" data-en="Used">مستخدم</span>
+        {% else %}
+        <span data-ar="غير متاح في هذا السجل" data-en="Not recorded">غير متاح في هذا السجل</span>
+        {% endif %}
+      </strong>
+    </div>
+  </div>
+
+  <div class="diagnosis-runtime-grid">
+    <div>
+      <small data-ar="النموذج" data-en="Model">النموذج</small>
+      <strong>{{ model_info.get('name', 'MobileNetV2') }}</strong>
+      <span>{{ model_info.get('input', '224x224') }}</span>
+    </div>
+
+    <div>
+      <small data-ar="زمن المصنف" data-en="Classifier time">زمن المصنف</small>
+      <strong>{% if timing.get('classifier') is not none %}{{ timing.get('classifier') }} ms{% else %}—{% endif %}</strong>
+    </div>
+
+    <div>
+      <small data-ar="زمن حارس الورقة" data-en="Leaf Guard time">زمن حارس الورقة</small>
+      <strong>{% if timing.get('leaf_guard') is not none %}{{ timing.get('leaf_guard') }} ms{% else %}—{% endif %}</strong>
+    </div>
+
+    <div>
+      <small data-ar="زمن Grad-CAM" data-en="Grad-CAM time">زمن Grad-CAM</small>
+      <strong>{% if timing.get('gradcam') is not none %}{{ timing.get('gradcam') }} ms{% else %}—{% endif %}</strong>
+    </div>
+
+    <div>
+      <small data-ar="الزمن الكلي" data-en="Total pipeline time">الزمن الكلي</small>
+      <strong>{% if timing.get('total') is not none %}{{ timing.get('total') }} ms{% else %}—{% endif %}</strong>
+    </div>
+
+    <div>
+      <small data-ar="مصدر الصورة" data-en="Image source">مصدر الصورة</small>
+      <strong>
+        {% if meta.get('source') == 'smart_camera' %}
+        <span data-ar="الكاميرا الذكية" data-en="Smart Camera">الكاميرا الذكية</span>
+        {% else %}
+        <span data-ar="رفع ملف" data-en="File upload">رفع ملف</span>
+        {% endif %}
+      </strong>
+    </div>
+  </div>
+</section>
+
+<div class="section-bar diagnosis-section-heading">
+  <div>
+    <span class="eyebrow" data-ar="تحسين مستمر" data-en="FEEDBACK LOOP">تحسين مستمر</span>
+    <h2 data-ar="هل كانت النتيجة صحيحة؟" data-en="Was this result correct?">هل كانت النتيجة صحيحة؟</h2>
+    <p data-ar="تقييمك يُحفظ مع هذا الفحص حتى تظهر الحالات التي تحتاج مراجعة داخل مركز التقييمات ومختبر الأخطاء." data-en="Your feedback is stored with this scan so review-worthy cases appear in Feedback Center and Failure Lab.">تقييمك يُحفظ مع هذا الفحص حتى تظهر الحالات التي تحتاج مراجعة داخل مركز التقييمات ومختبر الأخطاء.</p>
+  </div>
+</div>
+
+<section
+  class="diagnosis-feedback-card"
+  id="detailFeedbackPanel"
+  data-diagnosis-id="{{ diagnosis['id'] }}"
+  data-current-verdict="{{ feedback['verdict'] if feedback else '' }}"
+  data-current-issue="{{ feedback['issue_type'] if feedback and feedback['issue_type'] else '' }}">
+
+  <div class="diagnosis-feedback-choices">
+    <button class="diagnosis-feedback-choice good {% if feedback and feedback['verdict']=='correct' %}selected{% endif %}" id="detailFeedbackCorrect" type="button">
+      <span>✓</span>
+      <div>
+        <strong data-ar="نعم، النتيجة صحيحة" data-en="Yes, the result is correct">نعم، النتيجة صحيحة</strong>
+        <small data-ar="النبتة والحالة متوافقتان مع ما أعرفه." data-en="The plant and condition match what I know.">النبتة والحالة متوافقتان مع ما أعرفه.</small>
+      </div>
+    </button>
+
+    <button class="diagnosis-feedback-choice bad {% if feedback and feedback['verdict']=='incorrect' %}selected{% endif %}" id="detailFeedbackIncorrect" type="button">
+      <span>!</span>
+      <div>
+        <strong data-ar="لا، تحتاج مراجعة" data-en="No, it needs review">لا، تحتاج مراجعة</strong>
+        <small data-ar="حدد المشكلة حتى تُحفظ بصورة مفيدة." data-en="Select the issue so the feedback is actionable.">حدد المشكلة حتى تُحفظ بصورة مفيدة.</small>
+      </div>
+    </button>
+  </div>
+
+  <div class="diagnosis-feedback-details {% if not feedback or feedback['verdict']!='incorrect' %}hidden{% endif %}" id="detailFeedbackDetails">
+    <strong data-ar="ما المشكلة؟" data-en="What is the issue?">ما المشكلة؟</strong>
+
+    <div class="diagnosis-feedback-reasons">
+      <button class="{% if feedback and feedback['issue_type']=='plant_wrong' %}selected{% endif %}" type="button" data-detail-feedback-issue="plant_wrong" data-ar="اسم النبتة خطأ" data-en="Wrong plant">اسم النبتة خطأ</button>
+      <button class="{% if feedback and feedback['issue_type']=='disease_wrong' %}selected{% endif %}" type="button" data-detail-feedback-issue="disease_wrong" data-ar="المرض / الحالة خطأ" data-en="Wrong condition">المرض / الحالة خطأ</button>
+      <button class="{% if feedback and feedback['issue_type']=='should_reject' %}selected{% endif %}" type="button" data-detail-feedback-issue="should_reject" data-ar="كان يجب رفض الصورة" data-en="Image should have been rejected">كان يجب رفض الصورة</button>
+      <button class="{% if feedback and feedback['issue_type']=='other' %}selected{% endif %}" type="button" data-detail-feedback-issue="other" data-ar="سبب آخر" data-en="Other">سبب آخر</button>
+    </div>
+
+    <label class="v8-field" style="margin-top:9px">
+      <span data-ar="ملاحظة — اختيارية" data-en="Note — optional">ملاحظة — اختيارية</span>
+      <textarea id="detailFeedbackComment" class="v8-textarea" maxlength="500" data-ar-placeholder="مثال: النبتة بطاطس لكن الحالة الظاهرة مختلفة…" data-en-placeholder="Example: the plant is potato but the visible condition is different…" placeholder="مثال: النبتة بطاطس لكن الحالة الظاهرة مختلفة…">{{ feedback['comment'] if feedback and feedback['comment'] else '' }}</textarea>
+    </label>
+
+    <div class="v8-form-actions">
+      <button class="btn btn-primary btn-sm" id="detailFeedbackSave" type="button" {% if not feedback or not feedback['issue_type'] %}disabled{% endif %} data-ar="حفظ التقييم" data-en="Save feedback">حفظ التقييم</button>
+    </div>
+  </div>
+
+  <div class="diagnosis-feedback-status {% if not feedback %}hidden{% endif %}" id="detailFeedbackStatus">
+    <span>✓</span>
+    <p>
+      {% if feedback %}
+      <span data-ar="تم حفظ تقييمك ويمكنك تعديله في أي وقت." data-en="Your feedback is saved and can be changed at any time.">تم حفظ تقييمك ويمكنك تعديله في أي وقت.</span>
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}

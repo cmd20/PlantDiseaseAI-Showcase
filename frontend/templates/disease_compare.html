@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Disease Compare — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="مقارنة الحالات" data-en="Disease Compare">مقارنة الحالات</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow">COMPARE</span>
+    <h1 data-ar="قارن حالتين بسهولة" data-en="Compare two conditions easily">قارن حالتين بسهولة</h1>
+    <p data-ar="اختر النتيجة الأولى والثانية. سنوضح لك ما يتشابه، ما يختلف، وأداء الموديل لكل فئة بلغة واضحة." data-en="Choose two results. We will show shared signs, differences, and model performance for each class in a readable format.">اختر النتيجة الأولى والثانية. سنوضح لك ما يتشابه، ما يختلف، وأداء الموديل لكل فئة بلغة واضحة.</p>
+  </div>
+</section>
+
+<section class="tool-howto">
+  <span><b>1</b><small data-ar="اختر الحالة الأولى" data-en="Choose first condition">اختر الحالة الأولى</small></span>
+  <span><b>2</b><small data-ar="اختر الحالة الثانية" data-en="Choose second condition">اختر الحالة الثانية</small></span>
+  <span><b>3</b><small data-ar="اضغط قارن الآن" data-en="Press Compare">اضغط قارن الآن</small></span>
+</section>
+
+<section class="panel v8-panel">
+  <div class="field-grid compare-field-grid">
+    <label class="v8-field">
+      <span data-ar="الحالة الأولى" data-en="First condition">الحالة الأولى</span>
+      <select id="compareA" class="v8-select">
+        {% for c in classes %}<option value="{{ c['class_name'] }}" {% if request.args.get('a')==c['class_name'] %}selected{% endif %}>{{ c['plant'] }} — {{ c['name'] }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="compare-switch-wrap">
+      <button class="icon-btn compare-switch" id="swapCompare" type="button" title="Swap">⇄</button>
+    </div>
+    <label class="v8-field">
+      <span data-ar="الحالة الثانية" data-en="Second condition">الحالة الثانية</span>
+      <select id="compareB" class="v8-select">
+        {% for c in classes %}<option value="{{ c['class_name'] }}" {% if request.args.get('b')==c['class_name'] %}selected{% endif %}>{{ c['plant'] }} — {{ c['name'] }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="v8-form-actions">
+    <button id="runCompare" class="btn btn-primary" type="button" data-ar="قارن الآن" data-en="Compare now">قارن الآن</button>
+  </div>
+</section>
+
+<div id="compareResults" style="margin-top:12px"></div>
+{% endblock %}

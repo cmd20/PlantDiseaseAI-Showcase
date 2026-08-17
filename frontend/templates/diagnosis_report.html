@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PlantDiseaseAI — تقرير التشخيص #{{ diagnosis['id'] }}</title>
+  <style>
+    @page{size:A4;margin:11mm}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Tahoma,sans-serif;color:#14231c;background:#eef4f0;line-height:1.55}
+    .toolbar{position:sticky;top:0;z-index:10;display:flex;gap:8px;justify-content:center;padding:10px;background:#0a1712;border-bottom:1px solid #1d3a2f}
+    .toolbar a,.toolbar button{border:1px solid #315244;border-radius:8px;background:#10251c;color:#fff;padding:8px 13px;font-weight:700;cursor:pointer;text-decoration:none}
+    .toolbar button{background:#0ea875;border-color:#0ea875}
+    .page{width:min(100% - 24px,900px);margin:18px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 10px 35px rgba(0,0,0,.08)}
+    .header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;padding-bottom:15px;border-bottom:2px solid #e3ece7}
+    .brand{font-size:20px;font-weight:900;color:#087854}.muted{color:#66766e;font-size:11px}
+    h1{font-size:25px;margin:8px 0 3px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef7f2;border:1px solid #d8e8df;font-size:10px;font-weight:800}
+    .summary{display:grid;grid-template-columns:1.35fr .65fr;gap:12px;margin-top:16px}
+    .card{border:1px solid #dfe9e3;border-radius:12px;padding:13px;background:#fff}
+    .image{width:100%;height:280px;object-fit:contain;background:#07120e;border-radius:10px}
+    .reliability{font-size:17px;color:#087854;font-weight:900;margin:4px 0}
+    .score{font-size:12px;color:#66766e}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+    .stat{padding:9px;border:1px solid #dfe9e3;border-radius:9px}.stat small{display:block;color:#66766e;font-size:9px}.stat strong{font-size:12px}
+    .section{margin-top:15px}.section-title{border-bottom:1px solid #dfe9e3;padding-bottom:5px;margin-bottom:8px}
+    .treatment{white-space:pre-line;font-size:12px}
+    .candidates{display:grid;gap:5px}.candidate{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px;border:1px solid #dfe9e3;border-radius:9px}.candidate small{color:#66766e;font-size:9px}
+    .refs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.refs img{width:100%;height:125px;object-fit:cover;border:1px solid #dfe9e3;border-radius:8px}
+    .maps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.maps img{width:100%;height:230px;object-fit:contain;background:#07120e;border-radius:8px}.maps small{display:block;color:#66766e;margin-bottom:4px}
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.metric{padding:8px;border:1px solid #dfe9e3;border-radius:8px;text-align:center}.metric small{display:block;color:#66766e;font-size:9px}.metric strong{font-size:12px}
+    .note{margin-top:15px;padding:10px;border-radius:9px;background:#fff8e6;border:1px solid #f2dfaa;font-size:10px}
+    .footer{display:flex;justify-content:space-between;gap:10px;margin-top:17px;padding-top:10px;border-top:1px solid #dfe9e3;color:#66766e;font-size:9px}
+    @media print{
+      body{background:#fff}
+      .toolbar{display:none}
+      .page{width:100%;margin:0;padding:0;box-shadow:none;border-radius:0}
+      a{color:inherit;text-decoration:none}
+      .section,.card{break-inside:avoid}
+    }
+    @media(max-width:700px){
+      .summary,.maps{grid-template-columns:1fr}.stats,.metrics{grid-template-columns:1fr 1fr}.refs{grid-template-columns:1fr 1fr}.page{padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/diagnosis/{{ diagnosis['id'] }}">العودة للتشخيص</a>
+    <button onclick="window.print()">طباعة / حفظ PDF</button>
+  </div>
+
+  <main class="page">
+    <header class="header">
+      <div>
+        <div class="brand">PlantDiseaseAI</div>
+        <div class="muted">تقرير دعم قرار لنظام تشخيص صور أوراق النباتات</div>
+        <h1>{{ diagnosis['parsed']['plant'] }} — {{ diagnosis['parsed']['condition'] }}</h1>
+        <span class="badge">{{ diagnosis['reliability']['ar'] }}</span>
+        {% if diagnosis['plant_nickname'] %}<span class="badge">🌿 {{ diagnosis['plant_nickname'] }}</span>{% endif %}
+      </div>
+      <div class="muted">
+        التشخيص #{{ diagnosis['id'] }}<br>
+        {{ diagnosis['timestamp'] }}
+      </div>
+    </header>
+
+    <section class="summary">
+      <div class="card">
+        <h2>الصورة المحللة</h2>
+        <img class="image" src="/media/diagnosis/{{ diagnosis['id'] }}" alt="">
+      </div>
+
+      <div class="card">
+        <small class="muted">موثوقية النتيجة</small>
+        <div class="reliability">{{ diagnosis['reliability']['ar'] }}</div>
+        <div class="score">درجة النموذج: {{ diagnosis['confidence'] }}</div>
+        <div class="score">حارس الورقة: {% if diagnosis['leaf_guard_score'] is not none %}{{ diagnosis['leaf_guard_score'] }}%{% else %}—{% endif %}</div>
+        <div class="score" style="margin-top:8px">اتفاق الإشارات: {{ evidence['label_ar'] }}</div>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><small>النبتة</small><strong>{{ diagnosis['parsed']['plant'] }}</strong></div>
+      <div class="stat"><small>الحالة</small><strong>{{ diagnosis['parsed']['condition'] }}</strong></div>
+      <div class="stat"><small>البديل الأقرب</small><strong>{{ diagnosis['second_parsed']['condition'] }}</strong></div>
+      <div class="stat"><small>درجة البديل</small><strong>{{ diagnosis['second_confidence'] or '—' }}</strong></div>
+    </div>
+
+    <section class="section card">
+      <div class="section-title"><h2>إرشادات عامة ومتابعة</h2></div>
+      <div class="treatment">{{ diagnosis['metadata'].get('treatment') or (catalog_item['treatment'] if catalog_item else '—') }}</div>
+      <div class="muted" style="margin-top:8px">{{ diagnosis['metadata'].get('recoverability') or (catalog_item['recoverability'] if catalog_item else '') }}</div>
+    </section>
+
+    {% if nutrient_warning %}
+    <div class="note">
+      فئات نقص العناصر في القهوة قد تتشابه بصريًا. اعتبر النتيجة اشتباهًا بصريًا، ويفضل تأكيدها بتحليل تربة أو أنسجة قبل أي معالجة غذائية دقيقة.
+    </div>
+    {% endif %}
+
+    {% if top_predictions %}
+    <section class="section">
+      <div class="section-title"><h2>أقرب نتائج النموذج</h2></div>
+      <div class="candidates">
+        {% for item in top_predictions %}
+        <div class="candidate">
+          <div><small>#{{ loop.index }} · {{ item['plant'] }}</small><h3>{{ item['name'] }}</h3></div>
+          <strong>{{ item['confidence'] }}%</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if diagnosis['gradcam_url'] %}
+    <section class="section">
+      <div class="section-title"><h2>التفسير البصري Grad-CAM</h2></div>
+      <div class="maps">
+        <div><small>الصورة الأصلية</small><img src="/media/diagnosis/{{ diagnosis['id'] }}" alt=""></div>
+        <div><small>خريطة تركيز النموذج</small><img src="{{ diagnosis['gradcam_url'] }}" alt=""></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if class_metrics %}
+    <section class="section">
+      <div class="section-title"><h2>أداء النموذج على هذه الفئة في بيانات التحقق</h2></div>
+      <div class="metrics">
+        <div class="metric"><small>Precision</small><strong>{{ ((class_metrics.get('precision',0)|float)*100)|round(1) }}%</strong></div>
+        <div class="metric"><small>Recall</small><strong>{{ ((class_metrics.get('recall',0)|float)*100)|round(1) }}%</strong></div>
+        <div class="metric"><small>F1</small><strong>{{ ((class_metrics.get('f1_score',class_metrics.get('f1',0))|float)*100)|round(1) }}%</strong></div>
+        <div class="metric"><small>عينات التحقق</small><strong>{{ class_support if class_support is not none else '—' }}</strong></div>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if reference_images %}
+    <section class="section">
+      <div class="section-title"><h2>صور مرجعية من بيانات المشروع</h2></div>
+      <div class="refs">
+        {% for image in reference_images[:6] %}
+        <img src="{{ image['url'] }}" alt="">
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if followup %}
+    <section class="section card">
+      <div class="section-title"><h2>المتابعة الزمنية</h2></div>
+      <strong>{{ followup['state_label_ar'] }}</strong>
+      <div class="muted" style="margin-top:4px">{{ followup['summary_ar'] }}</div>
+    </section>
+    {% endif %}
+
+    <div class="note">
+      مهم: درجة النموذج ليست نسبة شدة المرض، وGrad-CAM تفسير تقريبي لمناطق اهتمام النموذج وليس قياسًا لمساحة الإصابة أو إثباتًا سببيًا. النتيجة محصورة ضمن الفئات التي يدعمها النموذج.
+    </div>
+
+    <footer class="footer">
+      <span>PlantDiseaseAI © 2026</span>
+      <span>تقرير التشخيص #{{ diagnosis['id'] }}</span>
+    </footer>
+  </main>
+</body>
+</html>

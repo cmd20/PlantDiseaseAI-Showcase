@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Plant & Disease Library — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="مكتبة النباتات والأمراض" data-en="Plant & Disease Library">مكتبة النباتات والأمراض</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow"><span class="live-dot"></span><span data-ar="قاعدة المعرفة" data-en="KNOWLEDGE BASE">قاعدة المعرفة</span></span>
+    <h1 data-ar="مكتبة النباتات والأمراض" data-en="Plant & Disease Library">مكتبة النباتات والأمراض</h1>
+    <p data-ar="استكشف الفئات المدعومة مجمعة حسب النبات، ثم افتح أي حالة لقراءة الأعراض والإرشادات والمقاييس المرتبطة بها." data-en="Explore supported classes grouped by plant, then open any condition for symptoms, guidance, and related metrics.">استكشف الفئات المدعومة مجمعة حسب النبات، ثم افتح أي حالة لقراءة الأعراض والإرشادات والمقاييس المرتبطة بها.</p>
+  </div>
+  <div class="hero-tool-actions"><a class="btn btn-secondary btn-sm" href="/symptom-explorer" data-ar="مستكشف الأعراض" data-en="Symptom Explorer">مستكشف الأعراض</a><a class="btn btn-primary btn-sm" href="/disease-compare" data-ar="مقارنة حالتين" data-en="Compare two conditions">مقارنة حالتين</a></div>
+</section>
+
+<div class="panel v8-panel">
+  <label class="v8-field">
+    <span data-ar="بحث داخل المكتبة" data-en="Filter library">بحث داخل المكتبة</span>
+    <input id="libraryFilter" class="v8-input" type="search" data-ar-placeholder="مثال: قهوة، طماطم، صدأ…" data-en-placeholder="Example: coffee, tomato, rust…" placeholder="مثال: قهوة، طماطم، صدأ…">
+  </label>
+</div>
+
+<div class="section-bar"><div><h2><span>{{ groups|length }}</span> <span data-ar="نبات" data-en="plants">نبات</span> · <span>{{ class_count }}</span> <span data-ar="فئة" data-en="classes">فئة</span></h2></div></div>
+
+<div class="grid-3 platform-grid" id="catalogGrid">
+{% for group in groups %}
+<section class="catalog-group" data-catalog="{{ group['plant'] }} {% for c in group['classes'] %}{{ c['name'] }} {{ c['class_name'] }} {% endfor %}">
+  <div class="catalog-head"><h3>🌿 <span class="friendly-plant-label" data-plant-name="{{ group['plant'] }}">{{ group['plant'] }}</span></h3><span class="badge">{{ group['classes']|length }} <span data-ar="فئة" data-en="classes">فئة</span></span></div>
+  <div class="class-list">
+  {% for item in group['classes'] %}
+    <a class="class-link" href="/library/class/{{ item['class_name'] }}"><div><strong class="friendly-class-label" data-raw-class="{{ item['class_name'] }}">{{ item['name'] }}</strong><small><span class="friendly-catalog-status" data-status-name="{{ item['status'] }}">{{ item['status'] }}</span>{% for tag in item['symptoms'] %} · <span class="friendly-symptom" data-symptom="{{ tag }}">{{ tag }}</span>{% endfor %}</small></div><span>←</span></a>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

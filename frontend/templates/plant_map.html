@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Plant Health Map — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="خريطة النباتات" data-en="Plant Health Map">خريطة النباتات</span>{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<section class="platform-hero"><div><span class="eyebrow" data-ar="السياق الجغرافي" data-en="GEO CONTEXT">السياق الجغرافي</span><h1 data-ar="خريطة النباتات" data-en="Plant Health Map">خريطة النباتات</h1><p data-ar="خريطة لنباتاتك التي حفظت لها إحداثيات. الموقع سياق تنظيمي ولا يدخل في قرار موديل الصورة." data-en="Map of plant profiles with saved coordinates. Location is organizational context and does not alter the image model.">خريطة لنباتاتك التي حفظت لها إحداثيات. الموقع سياق تنظيمي ولا يدخل في قرار موديل الصورة.</p></div><a class="btn btn-secondary btn-sm" href="/plants" data-ar="إدارة النباتات" data-en="Manage Plants">إدارة النباتات</a></section>
+{% if plants %}<div id="plantMap" class="panel" style="height:520px;overflow:hidden"></div><script id="plantMapData" type="application/json">{{ plants|tojson }}</script>{% else %}<div class="empty-v8" data-ar="لا توجد نباتات بإحداثيات حتى الآن. عند إضافة نبتة استخدم «موقعي الحالي»." data-en="No plant profiles have coordinates yet. Use current location when adding a plant.">لا توجد نباتات بإحداثيات حتى الآن. عند إضافة نبتة استخدم «موقعي الحالي».</div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(() => {
+  const data = document.getElementById("plantMapData");
+  if (!data || typeof L === "undefined") return;
+  const plants = JSON.parse(data.textContent || "[]");
+  if (!plants.length) return;
+  const map = L.map("plantMap");
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "&copy; OpenStreetMap"}).addTo(map);
+  const bounds = [];
+  plants.forEach(p => {
+    const point = [Number(p.latitude), Number(p.longitude)];
+    bounds.push(point);
+    L.marker(point).addTo(map).bindPopup(`<strong>${String(p.nickname)}</strong><br>${String(p.species)}<br><a href="/plants/${p.id}">${(window.getPlantLang?.() || "ar") === "ar" ? "فتح ملف النبتة" : "Open profile"}</a>`);
+  });
+  map.fitBounds(bounds, {padding:[30,30], maxZoom:15});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c2e24">
+  <title data-ar-title="تسجيل الدخول — PlantDiseaseAI" data-en-title="Sign in — PlantDiseaseAI">تسجيل الدخول — PlantDiseaseAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+</head>
+<body class="auth-body">
+  <header class="auth-top container-wide">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M19.5 4.5c-5.9.2-10.3 2.2-12.8 6.1-1.8 2.8-1.4 5.7.8 7.1 2.5 1.6 5.7.4 7.4-2.4 1.6-2.6 2-6.2 4.6-10.8Z" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.8-4.6 4.8-8.1 9.2-10.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="brand-copy"><strong>PlantDiseaseAI</strong><small data-ar="العودة للرئيسية" data-en="Back to home">العودة للرئيسية</small></span></a>
+    <div class="auth-actions"><button class="icon-btn" id="themeToggle" type="button" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" stroke="currentColor" stroke-width="1.7"/></svg></button><button class="language-btn" id="languageToggle" type="button"><span>AR</span><span class="switch-dot"></span><span>EN</span></button></div>
+  </header>
+
+  <main class="auth-layout container-wide">
+    <section class="auth-showcase">
+      <span class="eyebrow"><span class="live-dot"></span><span data-ar="مساحة عمل شخصية" data-en="Personal workspace">مساحة عمل شخصية</span></span>
+      <h1 data-ar="احتفظ بالتشخيصات، راجع التاريخ، وتابع جودة النتائج." data-en="Keep diagnoses, review history, and track result quality.">احتفظ بالتشخيصات، راجع التاريخ، وتابع جودة النتائج.</h1>
+      <p data-ar="بعد تسجيل الدخول تحصل على التشخيص، لوحة التحكم، السجل، مكتبة الأمراض، وخرائط Grad-CAM في مكان واحد." data-en="After signing in, access diagnosis, dashboard, history, disease library, and Grad-CAM maps in one place.">بعد تسجيل الدخول تحصل على التشخيص، لوحة التحكم، السجل، مكتبة الأمراض، وخرائط Grad-CAM في مكان واحد.</p>
+      <div class="auth-benefits"><span><b>01</b><small data-ar="سجل فحوصات شخصي" data-en="Personal scan history">سجل فحوصات شخصي</small></span><span><b>02</b><small data-ar="تحليلات واضحة" data-en="Clear analytics">تحليلات واضحة</small></span><span><b>03</b><small data-ar="تفسير بصري" data-en="Visual explanation">تفسير بصري</small></span></div>
+      <div class="auth-system-card"><div><span class="live-dot"></span><strong data-ar="النظام جاهز" data-en="System ready">النظام جاهز</strong></div><span>Leaf Guard</span><span>54 classes</span><span>Grad-CAM</span></div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-heading"><span class="kicker" data-ar="مرحبًا بعودتك" data-en="Welcome back">مرحبًا بعودتك</span><h2 id="authTitle" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</h2><p id="authSubtitle" data-ar="أدخل بياناتك للوصول إلى مساحة العمل." data-en="Enter your details to access the workspace.">أدخل بياناتك للوصول إلى مساحة العمل.</p></div>
+        <div class="segmented" id="authTabs"><button type="button" class="active" data-auth-tab="login" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</button><button type="button" data-auth-tab="register" data-ar="حساب جديد" data-en="Create account">حساب جديد</button></div>
+
+        <form id="loginForm" class="auth-form active" action="/home" method="POST" autocomplete="off">
+          <label class="field"><span data-ar="البريد الإلكتروني" data-en="Email address">البريد الإلكتروني</span><input type="email" name="email" inputmode="email" autocomplete="email" placeholder="name@example.com" maxlength="254" required></label>
+          <label class="field"><span data-ar="كلمة المرور" data-en="Password">كلمة المرور</span><div class="password-wrap"><input type="password" name="password" autocomplete="current-password" placeholder="••••••••" minlength="6" maxlength="128" required><button type="button" class="password-toggle" aria-label="Show password">👁</button></div></label>
+          <button class="btn btn-primary btn-block" type="submit" data-ar="دخول إلى النظام" data-en="Sign in to the app">دخول إلى النظام</button>
+          <button class="text-btn" type="button" data-auth-tab="forgot" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</button>
+        </form>
+
+        <form id="registerForm" class="auth-form" action="/register" method="POST" autocomplete="off">
+          <label class="field"><span data-ar="الاسم الكامل" data-en="Full name">الاسم الكامل</span><input type="text" name="name" autocomplete="name" placeholder="Khaled Mohammed" maxlength="50" required></label>
+          <label class="field"><span data-ar="البريد الإلكتروني" data-en="Email address">البريد الإلكتروني</span><input type="email" name="email" inputmode="email" autocomplete="email" placeholder="name@example.com" maxlength="254" required></label>
+          <label class="field"><span data-ar="كلمة المرور" data-en="Password">كلمة المرور</span><div class="password-wrap"><input type="password" name="password" autocomplete="new-password" placeholder="6+ characters" minlength="6" maxlength="128" required><button type="button" class="password-toggle" aria-label="Show password">👁</button></div></label>
+          <button class="btn btn-primary btn-block" type="submit" data-ar="إنشاء الحساب" data-en="Create account">إنشاء الحساب</button>
+        </form>
+
+        <form id="forgotForm" class="auth-form" action="/forgot-password" method="POST" autocomplete="off">
+          <div class="inline-alert warning"><strong data-ar="تنبيه أمني" data-en="Security note">تنبيه أمني</strong><span data-ar="هذه آلية محلية للمشروع، وسنستبدلها بتدفق تحقق آمن قبل النشر العام." data-en="This is a local project flow and will be replaced with a verified reset flow before public deployment.">هذه آلية محلية للمشروع، وسنستبدلها بتدفق تحقق آمن قبل النشر العام.</span></div>
+          <label class="field"><span data-ar="البريد الإلكتروني المسجل" data-en="Registered email">البريد الإلكتروني المسجل</span><input type="email" name="email" placeholder="name@example.com" maxlength="254" required></label>
+          <label class="field"><span data-ar="كلمة المرور الجديدة" data-en="New password">كلمة المرور الجديدة</span><input type="password" name="new_password" minlength="6" maxlength="128" placeholder="6+ characters" required></label>
+          <button class="btn btn-primary btn-block" type="submit" data-ar="تحديث كلمة المرور" data-en="Update password">تحديث كلمة المرور</button>
+          <button class="text-btn" type="button" data-auth-tab="login" data-ar="العودة لتسجيل الدخول" data-en="Back to sign in">العودة لتسجيل الدخول</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="{{ url_for('static', filename='ui.js') }}"></script><script src="{{ url_for('static', filename='auth.js') }}"></script>
+</body>
+</html>

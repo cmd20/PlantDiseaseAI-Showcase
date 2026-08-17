@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0c2e24">
+  <title>{% block title %}PlantDiseaseAI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='platform.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="app-body" data-experience-mode="{{ experience_mode|default('simple') }}">
+  <div class="app-shell">
+    <aside class="sidebar platform-sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-inner">
+        <a class="brand" href="/" aria-label="PlantDiseaseAI">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M19.5 4.5c-5.9.2-10.3 2.2-12.8 6.1-1.8 2.8-1.4 5.7.8 7.1 2.5 1.6 5.7.4 7.4-2.4 1.6-2.6 2-6.2 4.6-10.8Z" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.8-4.6 4.8-8.1 9.2-10.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand-copy">
+            <strong>PlantDiseaseAI</strong>
+            <small data-ar="منصة ذكاء النباتات 2026" data-en="Intelligence Platform 2026">منصة ذكاء النباتات 2026</small>
+          </span>
+        </a>
+
+        <div class="platform-nav-scroll">
+          <div class="sidebar-section-label" data-ar="مساحة العمل" data-en="Workspace">مساحة العمل</div>
+          <nav class="side-nav">
+            <a class="nav-item {% if request.path in ['/predict_page','/home'] %}active{% endif %}" href="/predict_page"><span class="nav-icon">✦</span><span data-ar="تشخيص جديد" data-en="New diagnosis">تشخيص جديد</span></a>
+            <a class="nav-item {% if request.path == '/smart-camera' %}active{% endif %}" href="/smart-camera"><span class="nav-icon">◉</span><span data-ar="الكاميرا الذكية" data-en="Smart Camera">الكاميرا الذكية</span><span class="nav-new">NEW</span></a>
+            <a class="nav-item pro-only {% if request.path == '/batch-analyzer' %}active{% endif %}" href="/batch-analyzer"><span class="nav-icon">▦</span><span data-ar="تحليل مجموعة صور" data-en="Batch Analyzer">تحليل مجموعة صور</span></a>
+            <a class="nav-item {% if request.path.startswith('/plants') %}active{% endif %}" href="/plants"><span class="nav-icon">🌿</span><span data-ar="نباتاتي" data-en="My Plants">نباتاتي</span></a>
+            <a class="nav-item {% if request.path == '/follow-ups' %}active{% endif %}" href="/follow-ups"><span class="nav-icon">↻</span><span data-ar="المتابعات" data-en="Follow-ups">المتابعات</span></a>
+            <a class="nav-item pro-only {% if request.path == '/plant-map' %}active{% endif %}" href="/plant-map"><span class="nav-icon">⌖</span><span data-ar="خريطة النباتات" data-en="Plant Map">خريطة النباتات</span></a>
+          </nav>
+
+          <div class="sidebar-section-label" data-ar="الذكاء والتحليلات" data-en="Intelligence">الذكاء والتحليلات</div>
+          <nav class="side-nav">
+            <a class="nav-item {% if request.path == '/dashboard' %}active{% endif %}" href="/dashboard"><span class="nav-icon">▥</span><span data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</span></a>
+            <a class="nav-item pro-only {% if request.path == '/insights' %}active{% endif %}" href="/insights"><span class="nav-icon">⌁</span><span data-ar="التحليلات المتقدمة" data-en="Insights">التحليلات المتقدمة</span></a>
+            <a class="nav-item {% if request.path == '/history_page' or request.path.startswith('/diagnosis/') %}active{% endif %}" href="/history_page"><span class="nav-icon">▤</span><span data-ar="سجل الفحوصات" data-en="History">سجل الفحوصات</span></a>
+            <a class="nav-item pro-only {% if request.path == '/feedback-center' %}active{% endif %}" href="/feedback-center"><span class="nav-icon">✓</span><span data-ar="مركز التقييمات" data-en="Feedback Center">مركز التقييمات</span></a>
+            <a class="nav-item pro-only {% if request.path == '/reports' %}active{% endif %}" href="/reports"><span class="nav-icon">⇩</span><span data-ar="التقارير" data-en="Reports">التقارير</span></a>
+          </nav>
+
+          <div class="sidebar-section-label" data-ar="المعرفة" data-en="Knowledge">المعرفة</div>
+          <nav class="side-nav">
+            <a class="nav-item {% if request.path.startswith('/library') %}active{% endif %}" href="/library"><span class="nav-icon">◫</span><span data-ar="مكتبة النباتات والأمراض" data-en="Plant & Disease Library">مكتبة النباتات والأمراض</span></a>
+            <a class="nav-item {% if request.path == '/symptom-explorer' %}active{% endif %}" href="/symptom-explorer"><span class="nav-icon">⌕</span><span data-ar="مستكشف الأعراض" data-en="Symptom Explorer">مستكشف الأعراض</span></a>
+            <a class="nav-item {% if request.path == '/disease-compare' %}active{% endif %}" href="/disease-compare"><span class="nav-icon">⇄</span><span data-ar="مقارنة الحالات" data-en="Disease Compare">مقارنة الحالات</span></a>
+          </nav>
+
+          <div class="sidebar-section-label pro-only" data-ar="مختبر الذكاء الاصطناعي" data-en="AI LAB">مختبر الذكاء الاصطناعي</div>
+          <nav class="side-nav pro-only">
+            <a class="nav-item {% if request.path == '/ai-center' %}active{% endif %}" href="/ai-center"><span class="nav-icon">AI</span><span data-ar="مركز الذكاء الاصطناعي" data-en="AI Model Center">مركز الذكاء الاصطناعي</span></a>
+            <a class="nav-item {% if request.path == '/gradcam-lab' %}active{% endif %}" href="/gradcam-lab"><span class="nav-icon">◎</span><span data-ar="مختبر خريطة التركيز" data-en="Grad-CAM Lab">مختبر خريطة التركيز</span></a>
+            <a class="nav-item {% if request.path == '/similarity-lab' %}active{% endif %}" href="/similarity-lab"><span class="nav-icon">≋</span><span data-ar="البحث بالصور المتشابهة" data-en="Similarity Search">البحث بالصور المتشابهة</span></a>
+            <a class="nav-item {% if request.path == '/segmentation-lab' %}active{% endif %}" href="/segmentation-lab"><span class="nav-icon">◩</span><span data-ar="عزل الورقة" data-en="Leaf Isolation">عزل الورقة</span></a>
+            <a class="nav-item {% if request.path == '/model-playground' %}active{% endif %}" href="/model-playground"><span class="nav-icon">{ }</span><span data-ar="فحص النموذج المتقدم" data-en="Model Playground">فحص النموذج المتقدم</span></a>
+            <a class="nav-item {% if request.path == '/consensus-lab' %}active{% endif %}" href="/consensus-lab"><span class="nav-icon">Σ</span><span data-ar="رأي الذكاء المتعدد" data-en="AI Consensus">رأي الذكاء المتعدد</span></a>
+            <a class="nav-item {% if request.path == '/benchmark-lab' %}active{% endif %}" href="/benchmark-lab"><span class="nav-icon">ms</span><span data-ar="قياس الأداء" data-en="Benchmark">قياس الأداء</span></a>
+            <a class="nav-item {% if request.path == '/calibration-lab' %}active{% endif %}" href="/calibration-lab"><span class="nav-icon">%</span><span data-ar="معايرة الثقة" data-en="Calibration">معايرة الثقة</span></a>
+            <a class="nav-item {% if request.path == '/ood-playground' %}active{% endif %}" href="/ood-playground"><span class="nav-icon">⊘</span><span data-ar="اختبار قبول الصور" data-en="OOD Playground">اختبار قبول الصور</span></a>
+            <a class="nav-item {% if request.path == '/failure-lab' %}active{% endif %}" href="/failure-lab"><span class="nav-icon">!</span><span data-ar="مختبر الأخطاء" data-en="Failure Lab">مختبر الأخطاء</span></a>
+            <a class="nav-item {% if request.path == '/dataset-intelligence' %}active{% endif %}" href="/dataset-intelligence"><span class="nav-icon">DB</span><span data-ar="جودة بيانات التدريب" data-en="Dataset Intelligence">جودة بيانات التدريب</span></a>
+            <a class="nav-item {% if request.path == '/dataset-explorer' %}active{% endif %}" href="/dataset-explorer"><span class="nav-icon">▦</span><span data-ar="مستكشف صور البيانات" data-en="Dataset Explorer">مستكشف صور البيانات</span></a>
+          </nav>
+
+          <div class="sidebar-section-label" data-ar="النظام" data-en="System">النظام</div>
+          <nav class="side-nav">
+            <a class="nav-item pro-only {% if request.path == '/api-center' %}active{% endif %}" href="/api-center"><span class="nav-icon">&lt;/&gt;</span><span data-ar="واجهة المطورين API" data-en="API Center">واجهة المطورين API</span></a>
+            <a class="nav-item {% if request.path == '/settings' %}active{% endif %}" href="/settings"><span class="nav-icon">⚙</span><span data-ar="الإعدادات" data-en="Settings">الإعدادات</span></a>
+            <a class="nav-item {% if request.path == '/faq_page' %}active{% endif %}" href="/faq_page"><span class="nav-icon">?</span><span data-ar="الإرشادات" data-en="Guidance">الإرشادات</span></a>
+          </nav>
+        </div>
+
+        <a class="simple-mode-card simple-only" href="/settings">
+          <span>✓</span>
+          <div>
+            <strong data-ar="الوضع العادي" data-en="Simple mode">الوضع العادي</strong>
+            <small data-ar="الأدوات اليومية فقط. فعّل الاحترافي متى احتجت المختبرات." data-en="Daily tools only. Switch to Pro when you need the labs.">الأدوات اليومية فقط. فعّل الاحترافي متى احتجت المختبرات.</small>
+          </div>
+        </a>
+
+        <div class="sidebar-health">
+          <div class="health-head"><span class="live-dot"></span><strong data-ar="محرك التشخيص جاهز" data-en="Production Core ready">محرك التشخيص جاهز</strong></div>
+          <div class="health-tags"><span data-ar="54 فئة" data-en="54 classes">54 فئة</span><span data-ar="حارس الورقة" data-en="Leaf Guard">حارس الورقة</span><span>Grad-CAM</span></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <a class="nav-item subtle" href="/logout"><span class="nav-icon">↪</span><span data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="icon-btn mobile-only" id="menuToggle" type="button" aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <div class="page-breadcrumb"><a href="/" data-ar="الرئيسية" data-en="Home">الرئيسية</a><span>/</span><strong>{% block breadcrumb %}PlantDiseaseAI{% endblock %}</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <button
+            class="experience-mode-toggle"
+            id="experienceModeToggle"
+            type="button"
+            data-mode="{{ experience_mode|default('simple') }}"
+            title="Switch experience mode">
+            <span class="mode-icon">{% if experience_mode == 'pro' %}PRO{% else %}✓{% endif %}</span>
+            <span
+              class="mode-label"
+              data-ar-simple="الوضع العادي"
+              data-en-simple="Simple mode"
+              data-ar-pro="الوضع الاحترافي"
+              data-en-pro="Professional mode">{% if experience_mode == 'pro' %}الوضع الاحترافي{% else %}الوضع العادي{% endif %}</span>
+          </button>
+          <a class="top-ai-pill pro-only" href="/ai-center"><span class="live-dot"></span><span data-ar="مركز AI" data-en="AI Core">مركز AI</span></a>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" stroke="currentColor" stroke-width="1.7"/></svg></button>
+          <button class="language-btn" id="languageToggle" type="button"><span>AR</span><span class="switch-dot"></span><span>EN</span></button>
+          <div class="user-chip"><span class="user-avatar">{{ (session.get('user_name', 'U') or 'U')[:1]|upper }}</span><span class="user-copy"><strong>{{ session.get('user_name', 'مستخدم') }}</strong><small data-ar="حساب المستخدم" data-en="User account">حساب المستخدم</small></span></div>
+        </div>
+      </header>
+
+      <main class="page-content platform-content">{% block content %}{% endblock %}</main>
+      <footer class="app-footer"><span>PlantDiseaseAI Intelligence Platform © 2026</span><span data-ar="أداة دعم قرار — الثقة ليست شدة المرض" data-en="Decision-support tool — confidence is not disease severity">أداة دعم قرار — الثقة ليست شدة المرض</span></footer>
+    </div>
+  </div>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="{{ url_for('static', filename='ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='platform.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

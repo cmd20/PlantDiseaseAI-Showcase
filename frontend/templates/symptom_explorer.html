@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Symptom Explorer — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="مستكشف الأعراض" data-en="Symptom Explorer">مستكشف الأعراض</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="أداة معرفة بالأعراض" data-en="SYMPTOM KNOWLEDGE TOOL">أداة معرفة بالأعراض</span>
+    <h1 data-ar="مستكشف الأعراض" data-en="Symptom Explorer">مستكشف الأعراض</h1>
+    <p data-ar="اختر نوع النبات أولًا، وسيعرض الموقع فقط الأعراض والحالات الموجودة فعلًا لهذا النبات في قاعدة الفئات المدعومة. بعدها اضغط الأعراض لتضييق النتائج مباشرة." data-en="Choose a plant first. The page will show only symptoms and supported conditions that actually exist for that plant, then narrow the results instantly as you select symptoms.">اختر نوع النبات أولًا، وسيعرض الموقع فقط الأعراض والحالات الموجودة فعلًا لهذا النبات في قاعدة الفئات المدعومة. بعدها اضغط الأعراض لتضييق النتائج مباشرة.</p>
+  </div>
+</section>
+
+<section class="panel v8-panel symptom-smart-panel">
+  <div class="field-grid">
+    <label class="v8-field">
+      <span data-ar="نوع النبات" data-en="Plant">نوع النبات</span>
+      <select id="symptomPlant" class="v8-select">
+        <option value="" data-ar="كل النباتات" data-en="All plants">كل النباتات</option>
+        {% for p in plants %}
+        <option value="{{ p }}">{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="symptom-smart-summary" id="symptomPlantSummary">
+    <span class="symptom-summary-icon">🌿</span>
+    <div>
+      <strong data-ar="اختر نباتًا لرؤية الخيارات الخاصة به" data-en="Choose a plant to see its available options">اختر نباتًا لرؤية الخيارات الخاصة به</strong>
+      <small data-ar="لن تظهر لك أعراض غير موجودة لهذا النبات." data-en="Symptoms unavailable for that plant will not be shown.">لن تظهر لك أعراض غير موجودة لهذا النبات.</small>
+    </div>
+  </div>
+
+  <div class="section-bar symptom-section-bar">
+    <div>
+      <h2 data-ar="الأعراض المتاحة لهذا الاختيار" data-en="Available symptoms">الأعراض المتاحة لهذا الاختيار</h2>
+      <p id="symptomAvailableCount"></p>
+    </div>
+    <button id="clearSymptomFilters" class="btn btn-secondary btn-sm" type="button" data-ar="مسح الأعراض" data-en="Clear symptoms">مسح الأعراض</button>
+  </div>
+
+  <div class="symptom-chips" id="symptomChips"></div>
+</section>
+
+<div class="section-bar">
+  <div>
+    <h2 data-ar="الحالات المدعومة" data-en="Supported conditions">الحالات المدعومة</h2>
+    <p id="supportedConditionCount" data-ar="تتحدث القائمة تلقائيًا حسب النبات والأعراض." data-en="This list updates automatically based on plant and symptoms.">تتحدث القائمة تلقائيًا حسب النبات والأعراض.</p>
+  </div>
+</div>
+
+<div id="symptomResults" class="platform-grid grid-3"></div>
+
+<script id="symptomCatalogData" type="application/json">{{ catalog|tojson }}</script>
+{% endblock %}

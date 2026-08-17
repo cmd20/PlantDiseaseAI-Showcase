@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c2e24">
+  <title>PlantDiseaseAI — تشخيص أمراض النباتات بالذكاء الاصطناعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+<style id="pda-welcome-intro-style">
+  .pda-welcome-intro {
+    margin-top: 18px;
+    max-width: 760px;
+    padding: 18px;
+    border: 1px solid rgba(62, 207, 142, .22);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(19, 63, 48, .30), rgba(8, 28, 23, .22));
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .12);
+  }
+  .pda-welcome-copy { display: grid; gap: 7px; }
+  .pda-welcome-kicker {
+    color: #22d79a;
+    font-weight: 800;
+    font-size: .92rem;
+  }
+  .pda-welcome-copy p {
+    margin: 0;
+    color: rgba(236, 248, 243, .82);
+    line-height: 1.85;
+    font-size: .95rem;
+  }
+  .pda-quick-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .pda-quick-step {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(62, 207, 142, .15);
+    border-radius: 13px;
+    background: rgba(7, 29, 23, .48);
+  }
+  .pda-quick-step > span {
+    display: inline-grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    color: #35e2aa;
+    background: rgba(37, 211, 151, .10);
+    border: 1px solid rgba(37, 211, 151, .14);
+    font-size: .76rem;
+    font-weight: 900;
+  }
+  .pda-quick-step strong,
+  .pda-quick-step small { display: block; }
+  .pda-quick-step strong {
+    color: #f3fbf7;
+    font-size: .86rem;
+    line-height: 1.45;
+  }
+  .pda-quick-step small {
+    margin-top: 4px;
+    color: rgba(218, 236, 228, .62);
+    font-size: .72rem;
+    line-height: 1.55;
+  }
+  .pda-welcome-note {
+    margin: 12px 0 0;
+    padding-top: 11px;
+    border-top: 1px solid rgba(62, 207, 142, .10);
+    color: rgba(207, 230, 220, .62);
+    font-size: .76rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 900px) {
+    .pda-quick-steps { grid-template-columns: 1fr; }
+    .pda-welcome-intro { max-width: 100%; }
+  }
+</style>
+</head>
+<body class="landing-body">
+  <header class="landing-nav container-wide">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M19.5 4.5c-5.9.2-10.3 2.2-12.8 6.1-1.8 2.8-1.4 5.7.8 7.1 2.5 1.6 5.7.4 7.4-2.4 1.6-2.6 2-6.2 4.6-10.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20c1.8-4.6 4.8-8.1 9.2-10.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="brand-copy"><strong>PlantDiseaseAI</strong><small data-ar="تشخيص أوضح. قرار أفضل." data-en="Clearer diagnosis. Better decisions.">تشخيص أوضح. قرار أفضل.</small></span></a>
+    <nav class="landing-links"><a href="#workflow" data-ar="كيف يعمل" data-en="How it works">كيف يعمل</a><a href="#capabilities" data-ar="القدرات" data-en="Capabilities">القدرات</a><a href="#performance" data-ar="الأداء" data-en="Performance">الأداء</a></nav>
+    <div class="landing-actions"><button class="icon-btn" id="themeToggle" type="button" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><button class="language-btn" id="languageToggle" type="button"><span>AR</span><span class="switch-dot"></span><span>EN</span></button>{% if session.get('user_id') %}<a class="btn btn-primary btn-sm" href="/predict_page" data-ar="فتح النظام" data-en="Open app">فتح النظام</a>{% else %}<a class="btn btn-primary btn-sm" href="/login_page" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</a>{% endif %}</div>
+  </header>
+
+  <main>
+    <section class="hero-v3 container-wide">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="live-dot"></span><span data-ar="ذكاء اصطناعي قابل للتفسير لأوراق النباتات" data-en="Explainable AI for plant leaves">ذكاء اصطناعي قابل للتفسير لأوراق النباتات</span></span>
+        <h1 data-ar="افحص ورقة النبات. افهم النتيجة. راجع الدليل البصري." data-en="Scan the leaf. Understand the result. Review the visual evidence.">افحص ورقة النبات. افهم النتيجة. راجع الدليل البصري.</h1>
+        <p data-ar="اكتشف حالة نباتك بذكاء. تحليل دقيق لصور الأوراق، نتائج واضحة، وتفسير بصري يساعدك على فهم التشخيص واتخاذ الخطوة التالية بثقة." data-en="Discover your plant’s condition intelligently. Analyze leaf images with clear results and visual explanations that help you understand the diagnosis and decide what to do next.">اكتشف حالة نباتك بذكاء. تحليل دقيق لصور الأوراق، نتائج واضحة، وتفسير بصري يساعدك على فهم التشخيص واتخاذ الخطوة التالية بثقة.</p>
+<div class="pda-welcome-intro" data-pda-patch="PDA_WELCOME_INTRO_V1">
+  <div class="pda-welcome-copy">
+    <span class="pda-welcome-kicker">استخدم المنصة في 3 خطوات</span>
+  </div>
+
+  <div class="pda-quick-steps" aria-label="طريقة استخدام المنصة">
+    <div class="pda-quick-step">
+      <span>1</span>
+      <strong>ارفع صورة ورقة واضحة</strong>
+      <small>ورقة واحدة وقريبة قدر الإمكان.</small>
+    </div>
+
+    <div class="pda-quick-step">
+      <span>2</span>
+      <strong>نتحقق ثم نحلل</strong>
+      <small>فحص ملاءمة الصورة أولًا، ثم تشغيل نموذج التشخيص.</small>
+    </div>
+
+    <div class="pda-quick-step">
+      <span>3</span>
+      <strong>راجع النتيجة والدليل</strong>
+      <small>التشخيص، الموثوقية، وGrad-CAM عند توفره.</small>
+    </div>
+  </div>
+
+  <p class="pda-welcome-note">
+    أداة مساعدة لاتخاذ القرار — وليست بديلًا عن التشخيص الزراعي المتخصص.
+  </p>
+</div>
+
+        <div class="hero-actions">{% if session.get('user_id') %}<a class="btn btn-primary btn-lg" href="/predict_page" data-ar="ابدأ تشخيصًا" data-en="Start diagnosis">ابدأ تشخيصًا</a>{% else %}<a class="btn btn-primary btn-lg" href="/login_page" data-ar="ابدأ الآن" data-en="Get started">ابدأ الآن</a>{% endif %}<a class="btn btn-secondary btn-lg" href="#workflow" data-ar="كيف تعمل المنصة؟" data-en="See workflow">كيف تعمل المنصة؟</a></div>
+        <div class="hero-proof"><span><b>99.80%</b><small data-ar="رفض non-leaf" data-en="Non-leaf rejection">رفض non-leaf</small></span><span><b>95.71%</b><small data-ar="دقة التحقق" data-en="Validation accuracy">دقة التحقق</small></span><span><b>99.53%</b><small data-ar="Top-3" data-en="Top-3 accuracy">Top-3</small></span></div>
+      </div>
+
+      <div class="hero-product">
+        <div class="product-window">
+          <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-title">PlantDiseaseAI / Diagnose</span><span class="status-mini"><span class="live-dot"></span> Ready</span></div>
+          <div class="product-body">
+            <div class="product-leaf"><div class="leaf-illustration"></div><span class="scan-beam"></span><span class="focus-box f1"></span><span class="focus-box f2"></span><span class="focus-box f3"></span></div>
+            <div class="product-result"><div><small data-ar="نتيجة تجريبية" data-en="Example result">نتيجة تجريبية</small><strong data-ar="قهوة — صدأ الأوراق" data-en="Coffee — Leaf rust">قهوة — صدأ الأوراق</strong></div><span class="reliability-badge good" data-ar="موثوقية عالية" data-en="High reliability">موثوقية عالية</span></div>
+            <div class="product-meta"><span><b>Leaf Guard</b><small>99.8%</small></span><span><b>Grad-CAM</b><small data-ar="متاح" data-en="Available">متاح</small></span><span><b data-ar="النموذج" data-en="Model">النموذج</b><small>54 classes</small></span></div>
+          </div>
+        </div>
+        <div class="floating-proof proof-a"><span class="proof-icon">✓</span><div><small data-ar="بوابة الصورة" data-en="Image gate">بوابة الصورة</small><strong data-ar="ورقة مناسبة" data-en="Leaf accepted">ورقة مناسبة</strong></div></div>
+        <div class="floating-proof proof-b"><span class="proof-icon">AI</span><div><small data-ar="تفسير بصري" data-en="Visual explanation">تفسير بصري</small><strong>Grad-CAM</strong></div></div>
+      </div>
+    </section>
+
+    <section class="performance-bar container-wide" id="performance"><div class="performance-intro"><span class="eyebrow" data-ar="أداء النموذج" data-en="Model performance">أداء النموذج</span><p data-ar="المقاييس أدناه من مجموعة التحقق ولا تضمن نفس الأداء لكل صورة واقعية." data-en="Metrics below are from the validation set and do not guarantee identical performance on every real-world image.">المقاييس أدناه من مجموعة التحقق ولا تضمن نفس الأداء لكل صورة واقعية.</p></div><div class="performance-metrics"><span><b>54</b><small data-ar="فئة" data-en="Classes">فئة</small></span><span><b>95.71%</b><small>Top-1</small></span><span><b>99.53%</b><small>Top-3</small></span><span><b>99.61%</b><small>Leaf recall</small></span></div></section>
+
+    <section class="landing-section container-wide" id="workflow"><div class="section-heading compact"><span class="eyebrow" data-ar="خط معالجة واضح" data-en="Clear inference pipeline">خط معالجة واضح</span><h2 data-ar="قبل أن يظهر أي تشخيص، تمر الصورة عبر ثلاث طبقات." data-en="Before any diagnosis appears, the image passes through three layers.">قبل أن يظهر أي تشخيص، تمر الصورة عبر ثلاث طبقات.</h2></div><div class="workflow-grid"><article class="workflow-card"><span class="workflow-number">01</span><div class="workflow-icon">IMG</div><h3 data-ar="فحص الجودة" data-en="Quality check">فحص الجودة</h3><p data-ar="الملف، الأبعاد والوضوح قبل تشغيل النماذج." data-en="File, dimensions, and clarity before model inference.">الملف، الأبعاد والوضوح قبل تشغيل النماذج.</p></article><article class="workflow-card"><span class="workflow-number">02</span><div class="workflow-icon">LG</div><h3>Leaf Guard</h3><p data-ar="يرفض المشاهد العامة والصور التي لا تبدو كورقة قريبة." data-en="Rejects general scenes and images that do not look like close-up leaves.">يرفض المشاهد العامة والصور التي لا تبدو كورقة قريبة.</p></article><article class="workflow-card"><span class="workflow-number">03</span><div class="workflow-icon">AI</div><h3 data-ar="تصنيف + تفسير" data-en="Classify + explain">تصنيف + تفسير</h3><p data-ar="التصنيف الرئيسي، إشارات عدم اليقين، ثم Grad-CAM." data-en="Main classification, uncertainty signals, then Grad-CAM.">التصنيف الرئيسي، إشارات عدم اليقين، ثم Grad-CAM.</p></article></div></section>
+
+    <section class="landing-section capability-section" id="capabilities"><div class="container-wide capability-layout"><div class="section-heading compact"><span class="eyebrow" data-ar="منتج متكامل" data-en="Product experience">منتج متكامل</span><h2 data-ar="ليست صفحة رفع صورة فقط." data-en="More than an upload page.">ليست صفحة رفع صورة فقط.</h2><p data-ar="الواجهة تربط التشخيص بالسجل، لوحة التحليلات، مكتبة الأمراض، التفسير البصري، والعربية/الإنجليزية." data-en="The interface connects diagnosis with history, analytics, disease library, visual explanation, and Arabic/English support.">الواجهة تربط التشخيص بالسجل، لوحة التحليلات، مكتبة الأمراض، التفسير البصري، والعربية/الإنجليزية.</p></div><div class="capability-grid"><article><span>01</span><strong data-ar="لوحة تحكم" data-en="Dashboard">لوحة تحكم</strong><small data-ar="قراءة سريعة للسجل والنتائج" data-en="Fast view of history and results">قراءة سريعة للسجل والنتائج</small></article><article><span>02</span><strong data-ar="سجل فحوصات" data-en="Scan history">سجل فحوصات</strong><small data-ar="بحث ومراجعة وحذف" data-en="Search, review, delete">بحث ومراجعة وحذف</small></article><article><span>03</span><strong data-ar="مكتبة أمراض" data-en="Disease library">مكتبة أمراض</strong><small data-ar="بحث داخل الفئات المدعومة" data-en="Search supported classes">بحث داخل الفئات المدعومة</small></article><article><span>04</span><strong data-ar="ثنائي اللغة" data-en="Bilingual">ثنائي اللغة</strong><small>RTL / LTR + Dark / Light</small></article></div></div></section>
+
+    <section class="landing-cta container-wide"><div><span class="eyebrow" data-ar="جاهز للتجربة" data-en="Ready to try">جاهز للتجربة</span><h2 data-ar="ابدأ بصورة ورقة واضحة، ودع النظام يحدد إن كانت مناسبة للتشخيص." data-en="Start with a clear leaf photo and let the system decide whether it is suitable for diagnosis.">ابدأ بصورة ورقة واضحة، ودع النظام يحدد إن كانت مناسبة للتشخيص.</h2></div>{% if session.get('user_id') %}<a class="btn btn-primary btn-lg" href="/predict_page" data-ar="فتح التشخيص" data-en="Open diagnosis">فتح التشخيص</a>{% else %}<a class="btn btn-primary btn-lg" href="/login_page" data-ar="إنشاء حساب / دخول" data-en="Create account / sign in">إنشاء حساب / دخول</a>{% endif %}</section>
+  </main>
+
+  <footer class="landing-footer container-wide"><span>PlantDiseaseAI © 2026</span><span data-ar="مشروع تقني لدعم القرار الزراعي، وليس بديلًا عن المختص أو التحليل المخبري." data-en="A technical agricultural decision-support project, not a substitute for professional or laboratory assessment.">مشروع تقني لدعم القرار الزراعي، وليس بديلًا عن المختص أو التحليل المخبري.</span></footer>
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="{{ url_for('static', filename='ui.js') }}"></script>
+</body>
+</html>

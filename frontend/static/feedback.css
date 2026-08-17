@@ -1,0 +1,27 @@
+.feedback-panel{margin-top:14px;padding:17px}
+.feedback-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:13px}
+.feedback-head h3{margin:3px 0 2px;font-size:.78rem}
+.feedback-head p{margin:0;color:var(--muted);font-size:.55rem}
+.feedback-actions{display:flex;gap:7px;flex-wrap:wrap}
+.feedback-choice{min-width:118px}
+.feedback-choice.selected{border-color:var(--brand-500);background:rgba(18,185,129,.08);color:var(--brand-500)}
+.feedback-choice.negative.selected{border-color:#f59e0b;background:rgba(245,158,11,.08);color:#f59e0b}
+.feedback-details{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.feedback-details>strong{display:block;margin-bottom:9px;font-size:.61rem}
+.feedback-reasons{display:flex;gap:6px;flex-wrap:wrap}
+.feedback-reason{appearance:none;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--muted);padding:7px 9px;font-size:.52rem;font-weight:800;cursor:pointer}
+.feedback-reason:hover{border-color:var(--brand-500);color:var(--text)}
+.feedback-reason.selected{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.08)}
+.feedback-note{display:grid;gap:6px;margin-top:11px}
+.feedback-note span{font-size:.52rem;color:var(--muted);font-weight:700}
+.feedback-note textarea{min-height:76px;resize:vertical;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);outline:none;font:inherit;font-size:.58rem}
+.feedback-note textarea:focus{border-color:var(--brand-500);box-shadow:0 0 0 3px rgba(18,185,129,.08)}
+.feedback-save-row{display:flex;justify-content:flex-end;margin-top:9px}
+.feedback-success{display:flex;align-items:center;gap:9px;padding:10px 11px;border:1px solid rgba(18,185,129,.22);border-radius:10px;background:rgba(18,185,129,.07);color:var(--brand-500);font-size:.57rem;font-weight:800}
+.feedback-success-icon{width:25px;height:25px;border-radius:8px;background:var(--brand-900);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+@media(max-width:760px){
+  .feedback-head{flex-direction:column}
+  .feedback-actions{width:100%}
+  .feedback-choice{flex:1}
+  .feedback-save-row .btn{width:100%}
+}

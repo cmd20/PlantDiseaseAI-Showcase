@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}نباتاتي — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="نباتاتي" data-en="My Plants">نباتاتي</span>{% endblock %}
+{% block content %}
+<section class="platform-hero plants-v2-hero">
+  <div>
+    <span class="eyebrow"><span class="live-dot"></span><span data-ar="ملفات نباتاتك" data-en="MY PLANTS">ملفات نباتاتك</span></span>
+    <h1 data-ar="نباتاتك، فحوصاتها، ومتابعاتها في مكان واحد" data-en="Your plants, scans, and follow-ups in one place">نباتاتك، فحوصاتها، ومتابعاتها في مكان واحد</h1>
+    <p data-ar="كل نبتة لها ملف صحي مستمر: آخر تشخيص، موعد المتابعة، سجل العناية، وخط زمني للفحوصات." data-en="Each plant gets a longitudinal profile with its latest diagnosis, follow-up schedule, care journal, and scan timeline.">كل نبتة لها ملف صحي مستمر: آخر تشخيص، موعد المتابعة، سجل العناية، وخط زمني للفحوصات.</p>
+  </div>
+  <button class="btn btn-primary btn-sm" type="button" data-open-dialog="newPlantDialog" data-ar="+ إضافة نبتة" data-en="+ Add plant">+ إضافة نبتة</button>
+</section>
+
+<div class="grid-4 platform-grid">
+  <div class="v8-kpi"><small data-ar="نباتاتي" data-en="Plants">نباتاتي</small><strong>{{ summary['total'] }}</strong><span data-ar="ملفات محفوظة" data-en="saved profiles">ملفات محفوظة</span></div>
+  <div class="v8-kpi good"><small data-ar="لديها فحوصات" data-en="With scans">لديها فحوصات</small><strong>{{ summary['with_scans'] }}</strong><span data-ar="نباتات مرتبطة بنتائج" data-en="plants linked to results">نباتات مرتبطة بنتائج</span></div>
+  <div class="v8-kpi warn"><small data-ar="متابعة قريبة" data-en="Follow-up due">متابعة قريبة</small><strong>{{ summary['due_now'] }}</strong><span data-ar="متأخرة / اليوم / خلال 3 أيام" data-en="overdue / today / next 3 days">متأخرة / اليوم / خلال 3 أيام</span></div>
+  <div class="v8-kpi"><small data-ar="إجمالي الفحوصات" data-en="Total scans">إجمالي الفحوصات</small><strong>{{ summary['total_scans'] }}</strong><span data-ar="مرتبطة بنباتاتك" data-en="linked to your plants">مرتبطة بنباتاتك</span></div>
+</div>
+
+<div class="section-bar">
+  <div>
+    <h2 data-ar="ملفات النباتات" data-en="Plant profiles">ملفات النباتات</h2>
+    <p data-ar="افتح أي نبتة لرؤية المتابعة الذكية، سجل العناية، والصور عبر الزمن." data-en="Open a plant to view intelligent follow-up, care journal, and images over time.">افتح أي نبتة لرؤية المتابعة الذكية، سجل العناية، والصور عبر الزمن.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/follow-ups" data-ar="المتابعات" data-en="Follow-ups">المتابعات</a>
+</div>
+
+{% if plants %}
+<div class="plant-grid plant-grid-v2">
+  {% for plant in plants %}
+  {% set last = latest.get(plant['id']) %}
+  {% set meta = plant_meta.get(plant['id']) %}
+  <article class="plant-card plant-card-v2">
+    <a class="plant-photo plant-photo-v2" href="/plants/{{ plant['id'] }}">
+      {% if plant['image_name'] %}
+      <img src="/media/plant/{{ plant['id'] }}" alt="{{ plant['nickname'] }}">
+      {% else %}
+      <span class="plant-placeholder">🌿</span>
+      {% endif %}
+      <span class="plant-scan-count">{{ plant['scan_count'] }} <span data-ar="فحص" data-en="scan(s)">فحص</span></span>
+    </a>
+
+    <div class="plant-card-body">
+      <div class="plant-title-row">
+        <div>
+          <h3>{{ plant['nickname'] }}</h3>
+          <p>{{ plant['species'] }}{% if plant['location'] %} · {{ plant['location'] }}{% endif %}</p>
+        </div>
+        {% if meta and meta['due_state'] != 'none' %}
+        <span class="badge {% if meta['due_state'] in ['overdue','today'] %}bad{% elif meta['due_state']=='soon' %}warn{% else %}good{% endif %}">
+          <span data-ar="{{ meta['due_label_ar'] }}" data-en="{{ meta['due_label_en'] }}">{{ meta['due_label_ar'] }}</span>
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="plant-health-summary">
+        <div>
+          <small data-ar="الحالة الحالية" data-en="Current result">الحالة الحالية</small>
+          {% if last %}
+          <strong>{{ last['parsed']['plant'] }} — {{ last['parsed']['condition'] }}</strong>
+          <span>{{ last['reliability']['ar'] }} · {{ last['confidence'] }}</span>
+          {% else %}
+          <strong data-ar="لم يتم الفحص بعد" data-en="Not scanned yet">لم يتم الفحص بعد</strong>
+          <span data-ar="ابدأ أول فحص لبناء الخط الزمني." data-en="Run the first scan to build a timeline.">ابدأ أول فحص لبناء الخط الزمني.</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="plant-mini-stats">
+        <span><small data-ar="العناية" data-en="Care events">العناية</small><strong>{{ plant['care_count'] or 0 }}</strong></span>
+        <span><small data-ar="آخر عناية" data-en="Last care">آخر عناية</small><strong>{{ (plant['last_care_at'] or '—')[:10] }}</strong></span>
+        <span><small data-ar="البيئة" data-en="Environment">البيئة</small><strong class="friendly-environment" data-environment="{{ plant['environment'] or '' }}">{{ plant['environment'] or '—' }}</strong></span>
+      </div>
+
+      <div class="plant-card-actions">
+        <a class="btn btn-secondary btn-sm" href="/plants/{{ plant['id'] }}" data-ar="فتح الملف" data-en="Open profile">فتح الملف</a>
+        <a class="btn btn-primary btn-sm" href="/predict_page?plant_id={{ plant['id'] }}" data-ar="فحص جديد" data-en="New scan">فحص جديد</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-v8 plant-empty-v2">
+  <span class="plant-empty-icon">🌿</span>
+  <strong data-ar="أضف أول نبتة وابدأ ملفها الصحي." data-en="Add your first plant and start its health profile.">أضف أول نبتة وابدأ ملفها الصحي.</strong>
+  <small data-ar="بعد أول فحص ستظهر الحالة الحالية، الخط الزمني، والمتابعة الذكية تلقائيًا." data-en="After the first scan, current status, timeline, and intelligent follow-up will appear automatically.">بعد أول فحص ستظهر الحالة الحالية، الخط الزمني، والمتابعة الذكية تلقائيًا.</small>
+  <button class="btn btn-primary btn-sm" type="button" data-open-dialog="newPlantDialog" data-ar="+ إضافة نبتة" data-en="+ Add plant">+ إضافة نبتة</button>
+</div>
+{% endif %}
+
+<dialog id="newPlantDialog" class="v8-dialog">
+  <form id="newPlantForm" class="v8-dialog-card" enctype="multipart/form-data">
+    <div class="section-bar">
+      <div>
+        <h2 data-ar="إضافة نبتة" data-en="Add plant">إضافة نبتة</h2>
+        <p data-ar="أنشئ ملفًا شخصيًا للنبتة حتى تربط به الفحوصات والعناية والمتابعة." data-en="Create a personal plant profile to link scans, care events, and follow-ups.">أنشئ ملفًا شخصيًا للنبتة حتى تربط به الفحوصات والعناية والمتابعة.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-dialog="newPlantDialog">×</button>
+    </div>
+
+    <div class="field-grid">
+      <label class="v8-field"><span data-ar="اسم النبتة عندك" data-en="Plant nickname">اسم النبتة عندك</span><input class="v8-input" name="nickname" required maxlength="80" placeholder="قهوة الحوش"></label>
+      <label class="v8-field">
+        <span data-ar="نوع النبات" data-en="Species">نوع النبات</span>
+        <input class="v8-input" name="species" list="supportedSpecies" required maxlength="120" placeholder="قهوة">
+        <datalist id="supportedSpecies">{% for species in supported_species %}<option value="{{ species }}"></option>{% endfor %}</datalist>
+      </label>
+      <label class="v8-field">
+        <span data-ar="البيئة" data-en="Environment">البيئة</span>
+        <select class="v8-select" name="environment">
+          <option value="" data-ar="غير محدد" data-en="Not specified">غير محدد</option>
+          <option value="indoor" data-ar="داخل المنزل" data-en="Indoor">داخل المنزل</option>
+          <option value="outdoor" data-ar="خارجي" data-en="Outdoor">خارجي</option>
+          <option value="greenhouse" data-ar="بيت محمي" data-en="Greenhouse">بيت محمي</option>
+        </select>
+      </label>
+      <label class="v8-field"><span data-ar="موجودة عندك منذ — اختياري" data-en="Owned since — optional">موجودة عندك منذ — اختياري</span><input class="v8-input" name="acquired_at" type="date"></label>
+      <label class="v8-field">
+        <span data-ar="الموقع — اختياري" data-en="Location — optional">الموقع — اختياري</span>
+        <input class="v8-input" id="plantLocation" name="location" maxlength="160" placeholder="Riyadh">
+        <input type="hidden" id="plantLatitude" name="latitude">
+        <input type="hidden" id="plantLongitude" name="longitude">
+        <button class="btn btn-secondary btn-sm" id="usePlantLocation" type="button" data-ar="⌖ استخدام موقعي الحالي" data-en="⌖ Use current location">⌖ استخدام موقعي الحالي</button>
+      </label>
+      <label class="v8-field"><span data-ar="صورة رئيسية — اختيارية" data-en="Profile image — optional">صورة رئيسية — اختيارية</span><input class="v8-input" name="image" type="file" accept="image/*"></label>
+    </div>
+
+    <label class="v8-field"><span data-ar="ملاحظات" data-en="Notes">ملاحظات</span><textarea class="v8-textarea" name="notes" maxlength="1000" placeholder="مثال: تتعرض للشمس صباحًا"></textarea></label>
+    <div class="v8-form-actions"><button class="btn btn-primary" type="submit" data-ar="حفظ النبتة" data-en="Save plant">حفظ النبتة</button></div>
+  </form>
+</dialog>
+{% endblock %}

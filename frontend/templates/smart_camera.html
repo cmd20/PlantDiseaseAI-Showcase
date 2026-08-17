@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Smart Camera — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="الكاميرا الذكية" data-en="Smart Camera">الكاميرا الذكية</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="التقاط مباشر" data-en="LIVE CAPTURE">التقاط مباشر</span>
+    <h1 data-ar="كاميرا الورقة الذكية" data-en="Smart Leaf Camera">كاميرا الورقة الذكية</h1>
+    <p data-ar="ضع ورقة واحدة داخل الإطار الأخضر واجعلها تملأ معظم المساحة. عند الالتقاط سيجرب النظام تلقائيًا الإطار الكامل وعدة قصّات مركزية قبل قرار الرفض." data-en="Place one leaf inside the green guide and let it fill most of the frame. On capture, the system automatically checks the full frame and several centered crops before rejecting it.">ضع ورقة واحدة داخل الإطار الأخضر واجعلها تملأ معظم المساحة. عند الالتقاط سيجرب النظام تلقائيًا الإطار الكامل وعدة قصّات مركزية قبل قرار الرفض.</p>
+  </div>
+</section>
+
+<div class="camera-shell" data-camera>
+  <section class="camera-stage">
+    <video id="cameraVideo" playsinline autoplay muted></video>
+    <canvas id="cameraCanvas" class="hidden"></canvas>
+    <div class="camera-overlay">
+      <span class="camera-guide-label" data-ar="ضع الورقة هنا" data-en="Place leaf here">ضع الورقة هنا</span>
+    </div>
+    <span class="camera-status" id="cameraStatus" data-ar="الكاميرا متوقفة" data-en="Camera off">الكاميرا متوقفة</span>
+  </section>
+
+  <aside class="panel v8-panel">
+    <h2 data-ar="طريقة الالتقاط الصحيحة" data-en="Capture guidance">طريقة الالتقاط الصحيحة</h2>
+    <p class="camera-guidance-note" data-ar="هذه إرشادات للتصوير وليست قياسات مباشرة من الكاميرا." data-en="These are capture instructions, not live measurements from the camera.">هذه إرشادات للتصوير وليست قياسات مباشرة من الكاميرا.</p>
+
+    <div class="camera-guidance-list">
+      <div><span>1</span><strong data-ar="ورقة واحدة فقط" data-en="One leaf only">ورقة واحدة فقط</strong><small data-ar="تجنب تجمع عدة أوراق أو نبات كامل." data-en="Avoid multiple leaves or the whole plant.">تجنب تجمع عدة أوراق أو نبات كامل.</small></div>
+      <div><span>2</span><strong data-ar="املأ الإطار الأخضر" data-en="Fill the green guide">املأ الإطار الأخضر</strong><small data-ar="قرّب الكاميرا حتى تكون الورقة هي العنصر الرئيسي." data-en="Move closer until the leaf is the main subject.">قرّب الكاميرا حتى تكون الورقة هي العنصر الرئيسي.</small></div>
+      <div><span>3</span><strong data-ar="ثبات وإضاءة واضحة" data-en="Steady, clear lighting">ثبات وإضاءة واضحة</strong><small data-ar="تجنب الاهتزاز والظلام والإضاءة الخلفية القوية." data-en="Avoid motion blur, darkness, and strong backlight.">تجنب الاهتزاز والظلام والإضاءة الخلفية القوية.</small></div>
+    </div>
+
+    <div class="v8-form-actions camera-actions">
+      <button id="startCamera" class="btn btn-secondary" type="button" data-ar="تشغيل الكاميرا" data-en="Start camera">تشغيل الكاميرا</button>
+      <button id="captureCamera" class="btn btn-primary" type="button" disabled data-ar="التقاط وتشخيص" data-en="Capture & diagnose">التقاط وتشخيص</button>
+    </div>
+
+    <div id="cameraResult" class="lab-result"></div>
+  </aside>
+</div>
+{% endblock %}

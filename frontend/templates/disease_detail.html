@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ item['plant'] }} — {{ item['name'] }}{% endblock %}
+{% block breadcrumb %}<a href="/library" data-ar="المكتبة" data-en="Library">المكتبة</a> / {{ item['name'] }}{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="ملف الحالة" data-en="CLASS PROFILE">ملف الحالة</span>
+    <h1 class="friendly-class-label" data-raw-class="{{ item['class_name'] }}">{{ item['plant'] }} — {{ item['name'] }}</h1>
+    <div class="meta-line">
+      <span class="badge friendly-catalog-status" data-status-name="{{ item['status'] }}">{{ item['status'] }}</span>
+      {% for tag in item['symptoms'] %}
+      <span class="badge friendly-symptom" data-symptom="{{ tag }}">{{ tag }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <a class="btn btn-primary btn-sm" href="/disease-compare?a={{ item['class_name'] }}" data-ar="مقارنة مع حالة أخرى" data-en="Compare with another class">مقارنة مع حالة أخرى</a>
+</section>
+
+<div class="section-bar reference-section-bar">
+  <div>
+    <h2 data-ar="صور مرجعية لهذه الحالة" data-en="Reference images for this class">صور مرجعية لهذه الحالة</h2>
+    <p data-ar="أمثلة حقيقية من بيانات التدريب/التحقق في مشروعك لتساعدك على فهم شكل الفئة بصريًا. هذه ليست صور المستخدم." data-en="Real examples from your project dataset to help understand the class visually. These are not user images.">أمثلة حقيقية من بيانات التدريب/التحقق في مشروعك لتساعدك على فهم شكل الفئة بصريًا. هذه ليست صور المستخدم.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/dataset-explorer?class_name={{ item['class_name']|urlencode }}&split=valid" data-ar="عرض صور أكثر" data-en="View more images">عرض صور أكثر</a>
+</div>
+
+{% if reference_images %}
+<div class="reference-image-grid">
+  {% for image in reference_images %}
+  <a class="reference-image-card" href="{{ image['url'] }}" target="_blank" rel="noopener">
+    <img src="{{ image['url'] }}" alt="{{ item['plant'] }} — {{ item['name'] }}" loading="lazy">
+    <span class="reference-image-badge">
+      {% if image['split'] == 'valid' %}
+        <span data-ar="صورة تحقق" data-en="Validation">صورة تحقق</span>
+      {% else %}
+        <span data-ar="صورة تدريب" data-en="Training">صورة تدريب</span>
+      {% endif %}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-v8" data-ar="لم نعثر على صور مرجعية لهذه الفئة داخل مجموعة البيانات النظيفة." data-en="No reference images were found for this class in the clean dataset.">لم نعثر على صور مرجعية لهذه الفئة داخل مجموعة البيانات النظيفة.</div>
+{% endif %}
+
+<div class="grid-2 platform-grid" style="margin-top:14px">
+  <section class="panel v8-panel">
+    <h2 data-ar="إرشادات عامة" data-en="General guidance">إرشادات عامة</h2>
+    <p>{{ item['treatment'] }}</p>
+    <div class="notice-v8">
+      <strong data-ar="المتابعة:" data-en="Follow-up:">المتابعة:</strong>
+      {{ item['recoverability'] }}
+    </div>
+  </section>
+
+  <section class="panel v8-panel">
+    <h2 data-ar="أداء النموذج على هذه الفئة" data-en="Model performance for this class">أداء النموذج على هذه الفئة</h2>
+    {% if metrics %}
+    <div class="compare-metrics">
+      <span>
+        <small data-ar="دقة التنبؤ" data-en="Precision">دقة التنبؤ</small>
+        <strong>{% if metrics.get('precision') is not none %}{{ (metrics.get('precision') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+      </span>
+      <span>
+        <small data-ar="الاسترجاع" data-en="Recall">الاسترجاع</small>
+        <strong>{% if metrics.get('recall') is not none %}{{ (metrics.get('recall') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+      </span>
+      <span>
+        <small data-ar="مؤشر F1" data-en="F1 score">مؤشر F1</small>
+        <strong>{% if metrics.get('f1_score') is not none %}{{ (metrics.get('f1_score') * 100)|round(1) }}%{% elif metrics.get('f1') is not none %}{{ (metrics.get('f1') * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+      </span>
+      <span>
+        <small data-ar="عينات التحقق" data-en="Support">عينات التحقق</small>
+        <strong>{{ metrics.get('support','—') }}</strong>
+      </span>
+    </div>
+    {% else %}
+    <div class="empty-v8" data-ar="لا توجد مقاييس تفصيلية لهذه الفئة في ملف التقييم الحالي." data-en="No detailed metrics are available for this class.">لا توجد مقاييس تفصيلية لهذه الفئة في ملف التقييم الحالي.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="section-bar">
+  <div>
+    <h2 data-ar="حالات يلتبس عليها النموذج أحيانًا" data-en="Common model confusions">حالات يلتبس عليها النموذج أحيانًا</h2>
+    <p data-ar="مستخرجة من تقييم النموذج عند توفر البيانات." data-en="Read from model evaluation artifacts when available.">مستخرجة من تقييم النموذج عند توفر البيانات.</p>
+  </div>
+</div>
+
+{% if confusions %}
+<div class="v8-table-wrap">
+  <table class="v8-table confusion-friendly-table">
+    <tbody>
+    {% for row in confusions %}
+    <tr>
+      {% for k,v in row.items() %}
+      <td>
+        <small>{{ k }}</small><br>
+        {% if 'class' in k|lower or 'true' in k|lower or 'pred' in k|lower %}
+          <span class="friendly-class-label" data-raw-class="{{ v }}">{{ v }}</span>
+        {% else %}
+          {{ v }}
+        {% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-v8" data-ar="لا توجد التباسات بارزة لهذه الفئة في الملف الحالي." data-en="No top confusion rows are available for this class.">لا توجد التباسات بارزة لهذه الفئة في الملف الحالي.</div>
+{% endif %}
+{% endblock %}

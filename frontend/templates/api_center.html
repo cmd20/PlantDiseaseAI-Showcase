@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}API Center — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="واجهة المطورين API" data-en="API Center">واجهة المطورين API</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow">API V1</span>
+    <h1 data-ar="واجهة المطورين API" data-en="PlantDiseaseAI API Center">واجهة المطورين API</h1>
+    <p data-ar="هذه الصفحة للمطورين فقط. تعرض المسارات البرمجية المتاحة للتكامل الخارجي. المستخدم العادي لا يحتاجها." data-en="Developer-only reference for currently available integration endpoints. Everyday users do not need this page.">هذه الصفحة للمطورين فقط. تعرض المسارات البرمجية المتاحة للتكامل الخارجي. المستخدم العادي لا يحتاجها.</p>
+  </div>
+  <button id="apiHealthTest" class="btn btn-primary btn-sm" type="button" data-ar="اختبار حالة الخدمة" data-en="Test service health">اختبار حالة الخدمة</button>
+</section>
+
+<div class="notice-v8"><strong data-ar="ملاحظة:" data-en="Note:">ملاحظة:</strong> <span data-ar="أسماء المسارات البرمجية بالإنجليزية مقصودة لأنها جزء من API وليست نص واجهة للمستخدم." data-en="Endpoint paths remain in English because they are API identifiers, not user-interface copy.">أسماء المسارات البرمجية بالإنجليزية مقصودة لأنها جزء من API وليست نص واجهة للمستخدم.</span></div>
+
+<div class="grid-2 platform-grid" style="margin-top:12px">
+{% for method,path,desc_ar,desc_en in [
+('GET','/api/v1/health','حالة الخدمة','Service health'),
+('GET','/api/v1/model','معلومات نموذج الإنتاج','Production model info'),
+('GET','/api/v1/classes','الفئات المدعومة','Supported class catalog'),
+('GET/POST','/api/v1/plants','نباتاتي','My Plants'),
+('POST','/api/v1/symptom-explorer','مستكشف الأعراض','Symptom explorer'),
+('GET','/api/v1/compare?a=&b=','مقارنة الفئات','Class comparison'),
+('POST','/api/v1/lab/analyze','تحليل مختبر الذكاء','AI lab analysis'),
+('POST','/api/v1/lab/segment','عزل الورقة التجريبي','Experimental leaf isolation'),
+('POST','/api/v1/lab/similarity','البحث بالتشابه البصري','Visual retrieval'),
+('GET/POST','/api/v1/preferences','إعدادات المستخدم','User preferences'),
+('GET','/api/v1/dataset','ملخص البيانات','Dataset intelligence'),
+('GET','/api/v1/insights','تحليلات المستخدم','User insights'),
+('POST','/api/v1/feedback','تقييم التشخيص','Diagnosis feedback')
+] %}
+<div class="tool-card"><div class="tool-card-head"><span class="badge blue">{{ method }}</span><code>{{ path }}</code></div><strong data-ar="{{ desc_ar }}" data-en="{{ desc_en }}">{{ desc_ar }}</strong></div>
+{% endfor %}
+</div>
+
+<div id="apiHealthOutput" class="api-status-card" style="margin-top:12px"><span class="status-dot"></span><div><small data-ar="حالة الخدمة" data-en="Service status">حالة الخدمة</small><strong data-ar="لم يتم الاختبار بعد" data-en="Not tested yet">لم يتم الاختبار بعد</strong></div></div>
+
+<details class="developer-details" style="margin-top:10px"><summary data-ar="الاستجابة الخام للمطور" data-en="Raw developer response">الاستجابة الخام للمطور</summary><pre id="apiHealthRaw" class="code-box"></pre></details>
+{% endblock %}

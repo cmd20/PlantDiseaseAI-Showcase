@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Settings — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="الإعدادات" data-en="Settings">الإعدادات</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow">PREFERENCES</span>
+    <h1 data-ar="إعدادات المنصة" data-en="Platform Settings">إعدادات المنصة</h1>
+    <p data-ar="اختر مستوى الواجهة المناسب لك. الموديلات والنتائج نفسها في الوضعين؛ الاختلاف فقط في كمية الأدوات والتفاصيل الظاهرة." data-en="Choose the interface level that suits you. Models and results are identical in both modes; only visible tools and technical detail change.">اختر مستوى الواجهة المناسب لك. الموديلات والنتائج نفسها في الوضعين؛ الاختلاف فقط في كمية الأدوات والتفاصيل الظاهرة.</p>
+  </div>
+</section>
+
+<section class="panel v8-panel mode-settings-panel">
+  <div class="section-bar mode-section-bar">
+    <div>
+      <h2 data-ar="مستوى الاستخدام" data-en="Experience level">مستوى الاستخدام</h2>
+      <p data-ar="تقدر تغيّره بأي وقت من أعلى الموقع." data-en="You can switch it anytime from the top bar.">تقدر تغيّره بأي وقت من أعلى الموقع.</p>
+    </div>
+  </div>
+
+  <div class="mode-choice-grid">
+    <label class="mode-choice-card {% if preferences['experience_mode']=='simple' %}selected{% endif %}">
+      <input type="radio" name="experience_mode_preview" value="simple" {% if preferences['experience_mode']=='simple' %}checked{% endif %}>
+      <span class="mode-choice-icon">✓</span>
+      <strong data-ar="الوضع العادي" data-en="Simple mode">الوضع العادي</strong>
+      <p data-ar="تشخيص، كاميرا ذكية، نباتاتي، المتابعات، لوحة التحكم، السجل، المكتبة، الأعراض والمقارنة. بدون ازدحام تقني." data-en="Diagnosis, Smart Camera, My Plants, follow-ups, dashboard, history, library, symptoms and comparison — without technical clutter.">تشخيص، كاميرا ذكية، نباتاتي، المتابعات، لوحة التحكم، السجل، المكتبة، الأعراض والمقارنة. بدون ازدحام تقني.</p>
+      <span class="mode-choice-foot" data-ar="أنسب للاستخدام اليومي" data-en="Best for everyday use">أنسب للاستخدام اليومي</span>
+    </label>
+
+    <label class="mode-choice-card {% if preferences['experience_mode']=='pro' %}selected{% endif %}">
+      <input type="radio" name="experience_mode_preview" value="pro" {% if preferences['experience_mode']=='pro' %}checked{% endif %}>
+      <span class="mode-choice-icon">PRO</span>
+      <strong data-ar="الوضع الاحترافي" data-en="Professional mode">الوضع الاحترافي</strong>
+      <p data-ar="يفتح AI Lab، Dataset Intelligence، OOD، Calibration، Benchmark، Similarity، Failure Lab، Batch وتقارير وتحليلات متقدمة." data-en="Unlocks AI Lab, Dataset Intelligence, OOD, Calibration, Benchmark, Similarity, Failure Lab, Batch, reports and advanced analytics.">يفتح AI Lab، Dataset Intelligence، OOD، Calibration، Benchmark، Similarity، Failure Lab، Batch وتقارير وتحليلات متقدمة.</p>
+      <span class="mode-choice-foot" data-ar="للباحث والمطور والمستخدم المتقدم" data-en="For researchers, developers and advanced users">للباحث والمطور والمستخدم المتقدم</span>
+    </label>
+  </div>
+</section>
+
+<section class="panel v8-panel" style="margin-top:12px">
+  <form id="settingsForm">
+    <input type="hidden" name="experience_mode" id="experienceModeField" value="{{ preferences['experience_mode'] }}">
+    <div class="field-grid">
+      <label class="v8-field"><span data-ar="اللغة الافتراضية" data-en="Default language">اللغة الافتراضية</span><select class="v8-select" name="language"><option value="ar" {% if preferences['language']=='ar' %}selected{% endif %}>العربية</option><option value="en" {% if preferences['language']=='en' %}selected{% endif %}>English</option></select></label>
+      <label class="v8-field"><span data-ar="الثيم الافتراضي" data-en="Default theme">الثيم الافتراضي</span><select class="v8-select" name="theme"><option value="dark" {% if preferences['theme']=='dark' %}selected{% endif %} data-ar="داكن" data-en="Dark">داكن</option><option value="light" {% if preferences['theme']=='light' %}selected{% endif %} data-ar="فاتح" data-en="Light">فاتح</option><option value="system" {% if preferences['theme']=='system' %}selected{% endif %} data-ar="حسب النظام" data-en="System">حسب النظام</option></select></label>
+      <label class="v8-field"><span data-ar="الموقع الافتراضي للطقس" data-en="Default weather location">الموقع الافتراضي للطقس</span><input class="v8-input" name="default_location" value="{{ preferences['default_location'] }}" maxlength="160" placeholder="Riyadh"></label>
+      <label class="v8-field"><span data-ar="إشعارات مستقبلية" data-en="Future notifications">إشعارات مستقبلية</span><select class="v8-select" name="notifications"><option value="1" {% if preferences['notifications'] %}selected{% endif %} data-ar="مفعلة" data-en="On">مفعلة</option><option value="0" {% if not preferences['notifications'] %}selected{% endif %} data-ar="متوقفة" data-en="Off">متوقفة</option></select></label>
+    </div>
+    <div class="v8-form-actions"><button class="btn btn-primary" type="submit" data-ar="حفظ الإعدادات" data-en="Save settings">حفظ الإعدادات</button></div>
+  </form>
+</section>
+{% endblock %}

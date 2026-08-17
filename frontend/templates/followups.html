@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="المتابعات" data-en="Follow-ups">المتابعات</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="متابعة عبر الزمن" data-en="FOLLOW-UP INTELLIGENCE">متابعة عبر الزمن</span>
+    <h1 data-ar="مركز متابعات النباتات" data-en="Plant Follow-up Center">مركز متابعات النباتات</h1>
+    <p data-ar="يعرض النباتات التي حان موعدها أو لديها أكثر من فحص، ويعطيك ملخصًا سريعًا عن ثبات التصنيف قبل فتح المقارنة الكاملة." data-en="Shows plants with due follow-ups or multiple scans and summarizes classification consistency before opening the full comparison.">يعرض النباتات التي حان موعدها أو لديها أكثر من فحص، ويعطيك ملخصًا سريعًا عن ثبات التصنيف قبل فتح المقارنة الكاملة.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="/plants" data-ar="نباتاتي" data-en="My Plants">نباتاتي</a>
+</section>
+
+{% if cards %}
+<div class="followup-card-grid">
+  {% for card in cards %}
+  {% set plant = card['plant'] %}
+  <article class="followup-center-card {% if card['due_state']=='overdue' %}overdue{% elif card['due_state'] in ['today','soon'] %}due-soon{% endif %}">
+    <div class="followup-center-head">
+      <div><span class="eyebrow">🌿</span><h3>{{ plant['nickname'] }}</h3><p>{{ plant['species'] }} · {{ plant['scan_count'] }} <span data-ar="فحوصات" data-en="scans">فحوصات</span></p></div>
+      {% if card['due_state']=='overdue' %}<span class="badge bad" data-ar="متابعة متأخرة" data-en="Overdue">متابعة متأخرة</span>
+      {% elif card['due_state']=='today' %}<span class="badge warn" data-ar="موعد المتابعة اليوم" data-en="Due today">موعد المتابعة اليوم</span>
+      {% elif card['due_state']=='soon' %}<span class="badge warn" data-ar="متابعة قريبة" data-en="Due soon">متابعة قريبة</span>
+      {% elif card['due_state']=='scheduled' %}<span class="badge good" data-ar="مجدولة" data-en="Scheduled">مجدولة</span>{% endif %}
+    </div>
+
+    {% if card['analysis'] %}
+    <div class="followup-status-card {% if card['analysis']['same_class'] %}stable{% else %}changed{% endif %}">
+      <span class="followup-status-icon">{% if card['analysis']['same_class'] %}= {% else %}↻{% endif %}</span>
+      <div><small data-ar="آخر فحصين" data-en="Last two scans">آخر فحصين</small><strong data-ar="{{ card['analysis']['state_label_ar'] }}" data-en="{{ card['analysis']['state_label_en'] }}">{{ card['analysis']['state_label_ar'] }}</strong><p>{{ card['scans'][1]['parsed']['condition'] }} ← {{ card['scans'][0]['parsed']['condition'] }}</p></div>
+    </div>
+    {% else %}
+    <div class="notice-v8" data-ar="هذه النبتة مجدولة للمتابعة، لكنها تحتاج فحصين لتفعيل المقارنة الذكية." data-en="This plant has a follow-up schedule but needs two scans for intelligent comparison.">هذه النبتة مجدولة للمتابعة، لكنها تحتاج فحصين لتفعيل المقارنة الذكية.</div>
+    {% endif %}
+
+    <div class="followup-center-meta">
+      <span><small data-ar="الموعد" data-en="Due date">الموعد</small><strong>{{ (plant['followup_due_at'] or '—')[:16] }}</strong></span>
+      <span><small data-ar="ملاحظة" data-en="Note">ملاحظة</small><strong>{{ plant['followup_note'] or '—' }}</strong></span>
+    </div>
+
+    <div class="plant-card-actions">
+      <a class="btn btn-secondary btn-sm" href="/plants/{{ plant['id'] }}" data-ar="فتح النبتة" data-en="Open plant">فتح النبتة</a>
+      {% if plant['scan_count'] >= 2 %}<a class="btn btn-secondary btn-sm" href="/plants/{{ plant['id'] }}/compare" data-ar="مقارنة فحصين" data-en="Compare scans">مقارنة فحصين</a>{% endif %}
+      <a class="btn btn-primary btn-sm" href="/predict_page?plant_id={{ plant['id'] }}" data-ar="فحص الآن" data-en="Scan now">فحص الآن</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-v8"><strong data-ar="لا توجد متابعات بعد." data-en="No follow-ups yet.">لا توجد متابعات بعد.</strong><br><span data-ar="اربط فحصين بنفس النبتة أو احفظ موعد متابعة من ملف النبتة." data-en="Link two scans to one plant or save a follow-up date from the plant profile.">اربط فحصين بنفس النبتة أو احفظ موعد متابعة من ملف النبتة.</span></div>
+{% endif %}
+{% endblock %}

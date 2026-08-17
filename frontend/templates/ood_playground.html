@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}OOD Playground — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}OOD Playground{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow">REJECTION PIPELINE</span>
+    <h1 data-ar="اختبار قبول ورفض الصور" data-en="Image acceptance & rejection test">اختبار قبول ورفض الصور</h1>
+    <p data-ar="جرّب صورة ورقة أو سيارة أو شخص. ستشاهد المسار الذي وصلت إليه الصورة وأين توقفت، بدون أكواد في الواجهة الرئيسية." data-en="Try a leaf, car, or person image. You will see how far it passed through the pipeline and where it stopped, without raw code in the main view.">جرّب صورة ورقة أو سيارة أو شخص. ستشاهد المسار الذي وصلت إليه الصورة وأين توقفت، بدون أكواد في الواجهة الرئيسية.</p>
+  </div>
+  <span class="badge blue">PRO</span>
+</section>
+<section class="tool-howto">
+  <span><b>1</b><small data-ar="اختر أي صورة" data-en="Choose any image">اختر أي صورة</small></span>
+  <span><b>2</b><small data-ar="شغّل الاختبار" data-en="Run test">شغّل الاختبار</small></span>
+  <span><b>3</b><small data-ar="شاهد بوابة التوقف" data-en="See stopping gate">شاهد بوابة التوقف</small></span>
+</section>
+<section class="panel v8-panel" data-lab="ood">
+  <div class="upload-lab">
+    <input class="v8-input lab-file" type="file" accept="image/*">
+    <button class="btn btn-primary btn-sm run-lab" type="button" data-tool="ood_playground" data-ar="اختبر الصورة" data-en="Test image">اختبر الصورة</button>
+  </div>
+  <div class="lab-result"></div>
+</section>
+{% endblock %}

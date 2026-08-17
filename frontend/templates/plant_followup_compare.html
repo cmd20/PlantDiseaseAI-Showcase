@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Follow-up Compare — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<a href="/plants" data-ar="نباتاتي" data-en="My Plants">نباتاتي</a> / <a href="/plants/{{ plant['id'] }}">{{ plant['nickname'] }}</a> / <span data-ar="مقارنة فحصين" data-en="Compare scans">مقارنة فحصين</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="متابعة عبر الزمن" data-en="FOLLOW-UP INTELLIGENCE">متابعة عبر الزمن</span>
+    <h1 data-ar="مقارنة فحصين — {{ plant['nickname'] }}" data-en="Compare two scans — {{ plant['nickname'] }}">مقارنة فحصين — {{ plant['nickname'] }}</h1>
+    <p data-ar="قارن نتيجتين لنفس النبتة: الصور، التصنيف، ثبات النموذج وGrad-CAM. فرق الثقة لا يُعرض كتحسن أو تدهور للمرض." data-en="Compare two scans for the same plant: images, class, model stability, and Grad-CAM. Confidence differences are not shown as disease improvement or deterioration.">قارن نتيجتين لنفس النبتة: الصور، التصنيف، ثبات النموذج وGrad-CAM. فرق الثقة لا يُعرض كتحسن أو تدهور للمرض.</p>
+  </div>
+</section>
+
+{% if timeline|length < 2 %}
+<div class="empty-v8">
+  <strong data-ar="تحتاج هذه الأداة إلى فحصين على الأقل." data-en="This tool requires at least two scans.">تحتاج هذه الأداة إلى فحصين على الأقل.</strong><br>
+  <a class="btn btn-primary btn-sm" style="margin-top:10px" href="/predict_page?plant_id={{ plant['id'] }}" data-ar="+ فحص جديد" data-en="+ New scan">+ فحص جديد</a>
+</div>
+{% else %}
+
+<form class="panel v8-panel compare-scan-picker" method="GET">
+  <div class="field-grid">
+    <label class="v8-field">
+      <span data-ar="الفحص الأول" data-en="First scan">الفحص الأول</span>
+      <select class="v8-select" name="a">
+        {% for item in timeline %}
+        <option value="{{ item['id'] }}" {% if previous and item['id']==previous['id'] %}selected{% endif %}>#{{ item['id'] }} · {{ item['timestamp'] }} · {{ item['parsed']['condition'] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="v8-field">
+      <span data-ar="الفحص الثاني" data-en="Second scan">الفحص الثاني</span>
+      <select class="v8-select" name="b">
+        {% for item in timeline %}
+        <option value="{{ item['id'] }}" {% if current and item['id']==current['id'] %}selected{% endif %}>#{{ item['id'] }} · {{ item['timestamp'] }} · {{ item['parsed']['condition'] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="v8-form-actions"><button class="btn btn-primary btn-sm" type="submit" data-ar="مقارنة الآن" data-en="Compare now">مقارنة الآن</button></div>
+</form>
+
+{% if analysis %}
+<section class="followup-hero-result {% if analysis['same_class'] %}stable{% else %}changed{% endif %}">
+  <span class="followup-status-icon">{% if analysis['same_class'] %}= {% else %}↻{% endif %}</span>
+  <div>
+    <small data-ar="الخلاصة الذكية" data-en="Intelligent summary">الخلاصة الذكية</small>
+    <h2 data-ar="{{ analysis['state_label_ar'] }}" data-en="{{ analysis['state_label_en'] }}">{{ analysis['state_label_ar'] }}</h2>
+    <p data-ar="{{ analysis['summary_ar'] }}" data-en="{{ analysis['summary_en'] }}">{{ analysis['summary_ar'] }}</p>
+  </div>
+</section>
+
+<div class="followup-image-compare">
+  <article class="followup-scan-panel">
+    <div class="followup-scan-head"><div><small data-ar="الفحص السابق" data-en="Previous scan">الفحص السابق</small><strong>#{{ previous['id'] }} · {{ previous['timestamp'] }}</strong></div><span class="badge">{{ previous['reliability']['ar'] }}</span></div>
+    <img src="/media/diagnosis/{{ previous['id'] }}" alt="">
+    <div class="followup-result-line"><strong>{{ previous['parsed']['plant'] }} — {{ previous['parsed']['condition'] }}</strong><span>{{ previous['confidence'] }}</span></div>
+  </article>
+
+  <article class="followup-scan-panel">
+    <div class="followup-scan-head"><div><small data-ar="الفحص الحالي" data-en="Current scan">الفحص الحالي</small><strong>#{{ current['id'] }} · {{ current['timestamp'] }}</strong></div><span class="badge">{{ current['reliability']['ar'] }}</span></div>
+    <img src="/media/diagnosis/{{ current['id'] }}" alt="">
+    <div class="followup-result-line"><strong>{{ current['parsed']['plant'] }} — {{ current['parsed']['condition'] }}</strong><span>{{ current['confidence'] }}</span></div>
+  </article>
+</div>
+
+<div class="grid-4 platform-grid" style="margin-top:12px">
+  <div class="v8-kpi"><small data-ar="التصنيف" data-en="Class">التصنيف</small><strong data-ar="{{ analysis['state_label_ar'] }}" data-en="{{ analysis['state_label_en'] }}">{{ analysis['state_label_ar'] }}</strong></div>
+  <div class="v8-kpi"><small data-ar="فرق درجة الموديل" data-en="Model-score difference">فرق درجة الموديل</small><strong>{% if analysis['confidence_delta'] is not none %}{{ '%+.1f'|format(analysis['confidence_delta']) }} نقطة{% else %}—{% endif %}</strong><span data-ar="ليست نسبة تحسن/تدهور" data-en="Not improvement/deterioration">ليست نسبة تحسن/تدهور</span></div>
+  <div class="v8-kpi"><small data-ar="ثبات التشخيص الحالي" data-en="Current exact TTA">ثبات التشخيص الحالي</small><strong>{% if analysis['current_exact_tta'] is not none %}{{ analysis['current_exact_tta'] }}%{% else %}—{% endif %}</strong></div>
+  <div class="v8-kpi"><small data-ar="حارس الورقة الحالي" data-en="Current Leaf Guard">حارس الورقة الحالي</small><strong>{% if analysis['current_leaf_guard'] is not none %}{{ analysis['current_leaf_guard'] }}%{% else %}—{% endif %}</strong></div>
+</div>
+
+{% if previous['gradcam_url'] or current['gradcam_url'] %}
+<div class="section-bar"><div><h2 data-ar="مقارنة خرائط التركيز" data-en="Attention-map comparison">مقارنة خرائط التركيز</h2><p data-ar="الخريطة تشرح أين ركز النموذج تقريبًا، ولا تقيس مساحة المرض أو شدته." data-en="The map approximately shows model attention; it does not measure disease area or severity.">الخريطة تشرح أين ركز النموذج تقريبًا، ولا تقيس مساحة المرض أو شدته.</p></div></div>
+<div class="followup-image-compare">
+  <article class="followup-scan-panel"><div class="followup-scan-head"><strong data-ar="Grad-CAM السابق" data-en="Previous Grad-CAM">Grad-CAM السابق</strong></div>{% if previous['gradcam_url'] %}<img src="{{ previous['gradcam_url'] }}" alt="">{% else %}<div class="empty-v8" data-ar="لا توجد خريطة محفوظة لهذا الفحص." data-en="No saved map for this scan.">لا توجد خريطة محفوظة لهذا الفحص.</div>{% endif %}</article>
+  <article class="followup-scan-panel"><div class="followup-scan-head"><strong data-ar="Grad-CAM الحالي" data-en="Current Grad-CAM">Grad-CAM الحالي</strong></div>{% if current['gradcam_url'] %}<img src="{{ current['gradcam_url'] }}" alt="">{% else %}<div class="empty-v8" data-ar="لا توجد خريطة محفوظة لهذا الفحص." data-en="No saved map for this scan.">لا توجد خريطة محفوظة لهذا الفحص.</div>{% endif %}</article>
+</div>
+{% endif %}
+
+<div class="grid-2 platform-grid" style="margin-top:12px">
+  <section class="panel v8-panel">
+    <h2 data-ar="ثبات إشارات النموذج" data-en="Model-signal stability">ثبات إشارات النموذج</h2>
+    <div class="followup-signal-table">
+      <div><small></small><strong data-ar="السابق" data-en="Previous">السابق</strong><strong data-ar="الحالي" data-en="Current">الحالي</strong></div>
+      <div><small data-ar="ثبات التشخيص TTA" data-en="Exact TTA">ثبات التشخيص TTA</small><strong>{{ analysis['previous_exact_tta'] if analysis['previous_exact_tta'] is not none else '—' }}{% if analysis['previous_exact_tta'] is not none %}%{% endif %}</strong><strong>{{ analysis['current_exact_tta'] if analysis['current_exact_tta'] is not none else '—' }}{% if analysis['current_exact_tta'] is not none %}%{% endif %}</strong></div>
+      <div><small data-ar="ثبات نوع النبات" data-en="Plant TTA">ثبات نوع النبات</small><strong>{{ analysis['previous_plant_tta'] if analysis['previous_plant_tta'] is not none else '—' }}{% if analysis['previous_plant_tta'] is not none %}%{% endif %}</strong><strong>{{ analysis['current_plant_tta'] if analysis['current_plant_tta'] is not none else '—' }}{% if analysis['current_plant_tta'] is not none %}%{% endif %}</strong></div>
+      <div><small data-ar="حارس الورقة" data-en="Leaf Guard">حارس الورقة</small><strong>{{ analysis['previous_leaf_guard'] if analysis['previous_leaf_guard'] is not none else '—' }}{% if analysis['previous_leaf_guard'] is not none %}%{% endif %}</strong><strong>{{ analysis['current_leaf_guard'] if analysis['current_leaf_guard'] is not none else '—' }}{% if analysis['current_leaf_guard'] is not none %}%{% endif %}</strong></div>
+    </div>
+  </section>
+
+  <section class="panel v8-panel">
+    <h2 data-ar="الخطوة التالية" data-en="Next step">الخطوة التالية</h2>
+    <div class="notice-v8"><strong data-ar="إعادة تصوير مقترحة:" data-en="Suggested re-scan:">إعادة تصوير مقترحة:</strong> <span data-ar="بعد {{ analysis['suggested_days'] }} أيام تقريبًا." data-en="In around {{ analysis['suggested_days'] }} days.">بعد {{ analysis['suggested_days'] }} أيام تقريبًا.</span></div>
+    <p class="muted-note" data-ar="هذا اقتراح تنظيمي للمتابعة داخل المنصة بناءً على ثبات التصنيف، وليس جدول علاج أو توصية زراعية متخصصة." data-en="This is an organizational follow-up suggestion based on classification stability, not an agronomic treatment schedule.">هذا اقتراح تنظيمي للمتابعة داخل المنصة بناءً على ثبات التصنيف، وليس جدول علاج أو توصية زراعية متخصصة.</p>
+    <div class="link-row"><a class="btn btn-primary btn-sm" href="/predict_page?plant_id={{ plant['id'] }}" data-ar="فحص جديد" data-en="New scan">فحص جديد</a><a class="btn btn-secondary btn-sm" href="/plants/{{ plant['id'] }}" data-ar="العودة لملف النبتة" data-en="Back to plant">العودة لملف النبتة</a></div>
+  </section>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

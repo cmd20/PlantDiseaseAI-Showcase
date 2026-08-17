@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}سجل الفحوصات — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="سجل الفحوصات" data-en="History">سجل الفحوصات</span>{% endblock %}
+{% block content %}
+<section class="page-header page-header-tight"><div><span class="eyebrow"><span class="live-dot"></span><span>HISTORY</span></span><h1 data-ar="سجل الفحوصات" data-en="Diagnosis history">سجل الفحوصات</h1><p data-ar="ابحث داخل التشخيصات السابقة وراجع النبتة، النتيجة، درجة النموذج ووقت الفحص." data-en="Search previous diagnoses and review plant, result, model score, and scan time.">ابحث داخل التشخيصات السابقة وراجع النبتة، النتيجة، درجة النموذج ووقت الفحص.</p></div><div class="header-actions"><a class="btn btn-primary btn-sm" href="/predict_page" data-ar="+ تشخيص جديد" data-en="+ New diagnosis">+ تشخيص جديد</a></div></section>
+<section class="panel history-panel">
+  <div class="history-toolbar">
+    <div class="search-field"><span>⌕</span><input id="historySearch" type="search" data-ar-placeholder="ابحث باسم النبتة أو التشخيص أو الصورة…" data-en-placeholder="Search plant, diagnosis, or image…" placeholder="ابحث باسم النبتة أو التشخيص أو الصورة…"></div>
+    <div class="filter-group" id="historyFilters"><button class="filter-chip active" type="button" data-filter="all" data-ar="الكل" data-en="All">الكل</button><button class="filter-chip" type="button" data-filter="high" data-ar="موثوقية عالية" data-en="High reliability">موثوقية عالية</button><button class="filter-chip" type="button" data-filter="review" data-ar="تحتاج مراجعة" data-en="Needs review">تحتاج مراجعة</button></div>
+    <div class="toolbar-meta"><span data-ar="المعروض" data-en="Visible">المعروض</span><strong id="visibleRecords">{{ records|length }}</strong><span>/ {{ records|length }}</span></div>
+  </div>
+  <div class="history-list" id="historyList">
+    {% if records %}
+      {% for row in records %}
+      <article class="history-row-card history-row" data-confidence="{{ row[3] }}" data-diagnosis="{{ row[2] }}" data-image="{{ row[1] }}">
+        <div class="history-record-id">#{{ row[0] }}</div>
+        <div class="history-main"><div class="history-title-line"><span class="history-plant" data-plant-target>🌿 —</span><strong data-condition-target>{{ row[2] }}</strong></div><small>{{ row[1] }}</small></div>
+        <div class="history-reliability" data-reliability-target><strong>—</strong><small>{{ row[3] }}</small></div>
+        <time>{{ row[4] }}</time>
+        <a class="btn btn-secondary btn-sm" href="/diagnosis/{{ row[0] }}" data-ar="تفاصيل" data-en="Details">تفاصيل</a>
+        <a class="icon-btn danger delete-record" href="/delete_record/{{ row[0] }}" data-record="{{ row[0] }}" aria-label="Delete">×</a>
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><div class="empty-icon">◎</div><h3 data-ar="لا توجد سجلات بعد" data-en="No records yet">لا توجد سجلات بعد</h3><p data-ar="أي تشخيص مقبول سيظهر هنا تلقائيًا." data-en="Accepted diagnoses will appear here automatically.">أي تشخيص مقبول سيظهر هنا تلقائيًا.</p><a class="btn btn-primary btn-sm" href="/predict_page" data-ar="بدء أول تشخيص" data-en="Start first diagnosis">بدء أول تشخيص</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='history.js') }}"></script>{% endblock %}

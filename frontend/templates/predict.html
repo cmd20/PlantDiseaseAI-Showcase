@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}تشخيص جديد — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="تشخيص جديد" data-en="New diagnosis">تشخيص جديد</span>{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='feedback.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-header page-header-tight"><div><span class="eyebrow"><span class="live-dot"></span><span>AI DIAGNOSIS</span></span><h1 data-ar="تشخيص ورقة نبات" data-en="Diagnose a plant leaf">تشخيص ورقة نبات</h1><p data-ar="ارفع صورة قريبة وواضحة. النظام يتحقق من ملاءمة الصورة أولًا، ثم يصنّف النتيجة ويعرض تفسير Grad-CAM عند قبولها." data-en="Upload a clear close-up. The system validates suitability first, then classifies the result and shows Grad-CAM when accepted.">ارفع صورة قريبة وواضحة. النظام يتحقق من ملاءمة الصورة أولًا، ثم يصنّف النتيجة ويعرض تفسير Grad-CAM عند قبولها.</p></div><div class="header-actions"><button class="btn btn-secondary btn-sm" id="weatherBtn" type="button"><span>⌖</span><span data-ar="إضافة سياق الطقس" data-en="Add weather context">إضافة سياق الطقس</span></button></div></section>
+
+<div class="diagnosis-workspace">
+  <section class="panel upload-panel">
+    <div class="panel-heading"><div><span class="step-badge">01</span><div><h2 data-ar="صورة الورقة" data-en="Leaf image">صورة الورقة</h2><p data-ar="اجعل الورقة هي العنصر الرئيسي في الإطار." data-en="Make the leaf the main subject in the frame.">اجعل الورقة هي العنصر الرئيسي في الإطار.</p></div></div><span class="file-types">JPG · PNG · WEBP · BMP</span></div>
+    <form id="uploadForm">
+      <input type="file" id="fileInput" name="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+      <label class="v8-field" style="margin-bottom:10px">
+        <span data-ar="ربط التشخيص بنبتة — اختياري" data-en="Link diagnosis to a plant — optional">ربط التشخيص بنبتة — اختياري</span>
+        <select class="v8-select" id="diagnosisPlantSelect">
+          <option value="" data-ar="بدون ربط" data-en="No plant link">بدون ربط</option>
+        </select>
+      </label>
+      <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="Upload image"><div class="drop-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 18a4 4 0 0 1-.7-7.94A6 6 0 0 1 18 11.3 3.4 3.4 0 0 1 17.4 18H7Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 3-3 3 3M12 9v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 data-ar="اسحب الصورة هنا أو اضغط للاختيار" data-en="Drop an image here or click to browse">اسحب الصورة هنا أو اضغط للاختيار</h3><p data-ar="يمكنك أيضًا لصق صورة مباشرة باستخدام Ctrl + V" data-en="You can also paste an image using Ctrl + V">يمكنك أيضًا لصق صورة مباشرة باستخدام Ctrl + V</p><div class="dropzone-checks"><span>✓ <b data-ar="ورقة واحدة" data-en="One main leaf">ورقة واحدة</b></span><span>✓ <b data-ar="إضاءة واضحة" data-en="Clear lighting">إضاءة واضحة</b></span><span>✓ <b data-ar="بدون مشهد واسع" data-en="No wide scene">بدون مشهد واسع</b></span></div></div>
+      <div class="preview-card hidden" id="imagePreviewContainer"><div class="preview-image-wrap"><img id="imagePreview" alt="Selected leaf preview"></div><div class="preview-info"><div><small data-ar="الصورة المحددة" data-en="Selected image">الصورة المحددة</small><strong id="fileNameDisplay">—</strong><span id="fileMeta">—</span></div><div class="preview-actions"><button class="btn btn-secondary btn-sm" type="button" id="replaceImage" data-ar="استبدال" data-en="Replace">استبدال</button><button class="icon-btn danger" type="button" id="removeImage" aria-label="Remove image">×</button></div></div></div>
+      <button class="btn btn-primary btn-lg btn-block analyze-btn" type="submit" id="submitBtn" disabled><span class="btn-icon">✦</span><span data-ar="بدء التحليل" data-en="Start analysis">بدء التحليل</span></button>
+    </form>
+  </section>
+
+  <aside class="diagnosis-side">
+    <section class="panel compact-panel"><div class="panel-heading"><div><span class="step-badge">02</span><div><h2 data-ar="مسار التحليل" data-en="Analysis pipeline">مسار التحليل</h2><p data-ar="كل طبقة لها دور مستقل." data-en="Each layer has a separate role.">كل طبقة لها دور مستقل.</p></div></div></div><ol class="pipeline-list"><li><span>01</span><div><b data-ar="جودة الصورة" data-en="Image quality">جودة الصورة</b><small data-ar="الصيغة، الأبعاد والوضوح" data-en="Format, dimensions, clarity">الصيغة، الأبعاد والوضوح</small></div></li><li><span>02</span><div><b>Leaf Guard</b><small data-ar="هل هي لقطة ورقة مناسبة؟" data-en="Is it a suitable leaf close-up?">هل هي لقطة ورقة مناسبة؟</small></div></li><li><span>03</span><div><b data-ar="نموذج الأمراض" data-en="Disease model">نموذج الأمراض</b><small>TTA + uncertainty</small></div></li><li><span>04</span><div><b>Grad-CAM</b><small data-ar="خريطة تركيز تقريبية" data-en="Approximate attention map">خريطة تركيز تقريبية</small></div></li></ol></section>
+    <section class="panel weather-card" id="weatherCard"><div class="weather-head"><span class="weather-icon">☁</span><div><small data-ar="سياق الطقس — اختياري" data-en="Weather context — optional">سياق الطقس — اختياري</small><strong id="weatherTitle" data-ar="لم يتم طلب الموقع" data-en="Location not requested">لم يتم طلب الموقع</strong></div></div><p id="weatherDetails" data-ar="لا يغيّر تشخيص الصورة؛ يظهر كمعلومة سياقية فقط." data-en="It does not change the image diagnosis; it is context only.">لا يغيّر تشخيص الصورة؛ يظهر كمعلومة سياقية فقط.</p><span class="risk-chip neutral" id="riskIndicator" data-ar="غير محسوب" data-en="Not calculated">غير محسوب</span></section>
+    <section class="panel compact-panel scope-card"><span class="eyebrow" data-ar="حدود النظام" data-en="System scope">حدود النظام</span><p data-ar="الموديل مغلق على الفئات المدعومة. قد تُرفض أوراق غير مدعومة أو صور لا تملك أدلة كافية." data-en="The model is closed-set over supported classes. Unsupported leaves or weak-evidence images may be rejected.">الموديل مغلق على الفئات المدعومة. قد تُرفض أوراق غير مدعومة أو صور لا تملك أدلة كافية.</p></section>
+  </aside>
+</div>
+
+<section class="analysis-state panel hidden" id="loading"><div class="analysis-state-top"><div class="analysis-animation"><span></span><span></span><span></span></div><div><strong id="loadingTitle" data-ar="جاري تحليل الصورة…" data-en="Analyzing image…">جاري تحليل الصورة…</strong><p id="loadingText" data-ar="فحص جودة الصورة" data-en="Checking image quality">فحص جودة الصورة</p></div></div><div class="progress-track"><span id="analysisProgress"></span></div></section>
+
+<section class="rejection-card hidden" id="rejectionContainer"><div class="rejection-icon">!</div><div><span class="eyebrow danger-text" data-ar="لم يتم إصدار تشخيص" data-en="No diagnosis issued">لم يتم إصدار تشخيص</span><h2 data-ar="تعذر اعتماد هذه الصورة" data-en="This image could not be accepted">تعذر اعتماد هذه الصورة</h2><p id="rejectionMessage"></p><div class="rejection-tips"><span data-ar="قرّب الكاميرا من ورقة واحدة" data-en="Move closer to one leaf">قرّب الكاميرا من ورقة واحدة</span><span data-ar="خفف ازدحام الخلفية" data-en="Reduce background clutter">خفف ازدحام الخلفية</span><span data-ar="تأكد من وضوح الصورة" data-en="Make sure the image is sharp">تأكد من وضوح الصورة</span></div></div><button class="btn btn-secondary btn-sm" id="tryAgainBtn" type="button" data-ar="صورة أخرى" data-en="Choose another">صورة أخرى</button></section>
+
+<section class="result-shell hidden" id="resultContainer">
+  <div class="result-toolbar"><div><span class="eyebrow success-text" data-ar="اكتمل التحليل" data-en="Analysis complete">اكتمل التحليل</span><h2 data-ar="نتيجة التشخيص" data-en="Diagnosis result">نتيجة التشخيص</h2></div><div class="result-actions"><a class="btn btn-secondary btn-sm hidden" id="openDiagnosisDetail" href="#" data-ar="فتح التفاصيل" data-en="Open details">فتح التفاصيل</a><button class="btn btn-secondary btn-sm" id="newScanBtn" type="button" data-ar="فحص جديد" data-en="New scan">فحص جديد</button><button class="btn btn-dark btn-sm" id="downloadPdfBtn" type="button"><span>↓</span><span data-ar="حفظ PDF" data-en="Save PDF">حفظ PDF</span></button></div></div>
+  <div id="pdfContent" class="report-card">
+    <div class="report-header"><div class="report-brand"><span class="report-logo">P</span><div><strong>PlantDiseaseAI</strong><small data-ar="تقرير دعم قرار زراعي" data-en="Agricultural decision-support report">تقرير دعم قرار زراعي</small></div></div><span id="badgeStatus" class="status-pill">—</span></div>
+    <div class="result-summary"><div class="result-title-group"><span class="result-label" data-ar="النبتة" data-en="Plant">النبتة</span><h3 id="resPlant">—</h3><span class="result-label diagnosis-label" data-ar="التشخيص الأكثر احتمالًا" data-en="Most likely diagnosis">التشخيص الأكثر احتمالًا</span><h4 id="resClass">—</h4><p id="resultDisclaimer" data-ar="النتيجة محصورة في الفئات المدعومة وليست تشخيصًا مختبريًا." data-en="The result is limited to supported classes and is not a laboratory diagnosis.">النتيجة محصورة في الفئات المدعومة وليست تشخيصًا مختبريًا.</p></div><div class="reliability-card"><small data-ar="موثوقية النتيجة" data-en="Result reliability">موثوقية النتيجة</small><strong id="resReliability">—</strong><span id="resConfidence">—</span><em data-ar="درجة النموذج، وليست شدة المرض" data-en="Model score, not disease severity">درجة النموذج، وليست شدة المرض</em></div></div>
+    <div class="result-grid"><div class="result-stat"><small data-ar="وصف الحالة" data-en="Condition description">وصف الحالة</small><strong id="resSeverity">—</strong></div><div class="result-stat"><small data-ar="المتابعة والعلاج" data-en="Follow-up & treatment">المتابعة والعلاج</small><strong id="resRecoverability">—</strong></div><div class="result-stat"><small>Leaf Guard</small><strong id="leafGuardScore">—</strong></div><div class="result-stat"><small data-ar="الاحتمال البديل" data-en="Alternative prediction">الاحتمال البديل</small><strong id="secondPrediction">—</strong><span id="secondConfidence"></span></div></div>
+    <div class="treatment-card"><div class="section-icon">+</div><div><h4 data-ar="إرشادات علاجية عامة" data-en="General treatment guidance">إرشادات علاجية عامة</h4><p id="resTreatment">—</p></div></div>
+    <div class="inline-alert warning hidden" id="nutrientNotice"><strong data-ar="تنبيه بشأن نقص العناصر" data-en="Nutrient deficiency note">تنبيه بشأن نقص العناصر</strong><span data-ar="أعراض نقص العناصر قد تتشابه بصريًا. اعتبر النتيجة اشتباهًا بصريًا ويفضل تأكيدها بتحليل تربة أو أنسجة قبل معالجة غذائية دقيقة." data-en="Nutrient deficiencies can look visually similar. Treat the result as a visual suspicion and confirm with soil or tissue analysis before targeted nutrient treatment.">أعراض نقص العناصر قد تتشابه بصريًا. اعتبر النتيجة اشتباهًا بصريًا ويفضل تأكيدها بتحليل تربة أو أنسجة قبل معالجة غذائية دقيقة.</span></div>
+    <section class="gradcam-block hidden" id="gradcamSection"><div class="section-title"><div><span class="section-icon">AI</span><div><h4 data-ar="تفسير بصري لاهتمام النموذج" data-en="Visual model attention">تفسير بصري لاهتمام النموذج</h4><p data-ar="Grad-CAM يوضح مناطق ساهمت أكثر في القرار، وليس سببًا مثبتًا للمرض." data-en="Grad-CAM highlights regions that contributed more to the decision; it is not causal proof.">Grad-CAM يوضح مناطق ساهمت أكثر في القرار، وليس سببًا مثبتًا للمرض.</p></div></div><span class="code-chip" id="gradcamLayer"></span></div><div class="compare-grid"><figure><figcaption data-ar="الصورة الأصلية" data-en="Original image">الصورة الأصلية</figcaption><img id="gradcamOriginal" alt="Original diagnostic image"></figure><figure><figcaption data-ar="خريطة التركيز التقريبية" data-en="Approximate attention map">خريطة التركيز التقريبية</figcaption><img id="gradcamImage" alt="Grad-CAM heatmap"></figure></div><p class="fine-print" id="gradcamNote"></p></section>
+    <div class="report-footer"><span id="reportDate">—</span><span data-ar="الثقة ≠ شدة المرض" data-en="Confidence ≠ disease severity">الثقة ≠ شدة المرض</span><b>PlantDiseaseAI</b></div>
+  </div>
+
+<section class="feedback-panel panel hidden" id="feedbackPanel">
+  <div class="feedback-head">
+    <div>
+      <span class="eyebrow">FEEDBACK</span>
+      <h3 data-ar="هل كانت النتيجة صحيحة؟" data-en="Was this result correct?">هل كانت النتيجة صحيحة؟</h3>
+      <p data-ar="ملاحظتك تُحفظ مع رقم التشخيص لمراجعة الأخطاء وتحسين النظام لاحقًا." data-en="Your feedback is stored with the diagnosis ID for later error review and system improvement.">ملاحظتك تُحفظ مع رقم التشخيص لمراجعة الأخطاء وتحسين النظام لاحقًا.</p>
+    </div>
+    <div class="feedback-actions">
+      <button class="btn btn-secondary btn-sm feedback-choice" id="feedbackCorrectBtn" type="button">
+        <span>✓</span><span data-ar="نعم، صحيحة" data-en="Yes, correct">نعم، صحيحة</span>
+      </button>
+      <button class="btn btn-secondary btn-sm feedback-choice negative" id="feedbackIncorrectBtn" type="button">
+        <span>!</span><span data-ar="لا، غير صحيحة" data-en="No, incorrect">لا، غير صحيحة</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="feedback-details hidden" id="feedbackDetails">
+    <strong data-ar="ما المشكلة الأساسية؟" data-en="What was the main issue?">ما المشكلة الأساسية؟</strong>
+    <div class="feedback-reasons">
+      <button class="feedback-reason" type="button" data-issue="plant_wrong" data-ar="اسم النبتة خطأ" data-en="Wrong plant">اسم النبتة خطأ</button>
+      <button class="feedback-reason" type="button" data-issue="disease_wrong" data-ar="التشخيص/المرض خطأ" data-en="Wrong disease">التشخيص/المرض خطأ</button>
+      <button class="feedback-reason" type="button" data-issue="should_reject" data-ar="كان يجب رفض الصورة" data-en="Image should have been rejected">كان يجب رفض الصورة</button>
+      <button class="feedback-reason" type="button" data-issue="other" data-ar="سبب آخر" data-en="Other">سبب آخر</button>
+    </div>
+
+    <label class="feedback-note">
+      <span data-ar="ملاحظة إضافية — اختيارية" data-en="Additional note — optional">ملاحظة إضافية — اختيارية</span>
+      <textarea id="feedbackComment" maxlength="500"
+        data-ar-placeholder="مثال: النبتة قهوة لكن النظام صنفها طماطم…"
+        data-en-placeholder="Example: the plant was coffee but the system classified it as tomato…"
+        placeholder="مثال: النبتة قهوة لكن النظام صنفها طماطم…"></textarea>
+    </label>
+
+    <div class="feedback-save-row">
+      <button class="btn btn-primary btn-sm" id="saveFeedbackBtn" type="button" disabled
+        data-ar="حفظ الملاحظة" data-en="Save feedback">حفظ الملاحظة</button>
+    </div>
+  </div>
+
+  <div class="feedback-success hidden" id="feedbackSuccess">
+    <span class="feedback-success-icon">✓</span>
+    <span data-ar="تم حفظ تقييمك. شكرًا — سيساعدنا هذا في مراجعة أخطاء النموذج." data-en="Feedback saved. Thank you — this will help review model errors.">تم حفظ تقييمك. شكرًا — سيساعدنا هذا في مراجعة أخطاء النموذج.</span>
+  </div>
+</section>
+
+  <div class="external-actions"><a id="mapLink" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener" data-ar="البحث عن خدمات زراعية قريبة ↗" data-en="Find nearby agricultural services ↗">البحث عن خدمات زراعية قريبة ↗</a></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='predict.js') }}"></script>{% endblock %}

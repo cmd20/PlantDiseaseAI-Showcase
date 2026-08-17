@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Leaf Isolation — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="عزل الورقة" data-en="Leaf Isolation">عزل الورقة</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow" data-ar="أداة رؤية حاسوبية تجريبية" data-en="EXPERIMENTAL CV LAB">أداة رؤية حاسوبية تجريبية</span>
+    <h1 data-ar="عزل الورقة وخريطة اللون" data-en="Leaf Isolation + Visible Area Map">عزل الورقة وخريطة اللون</h1>
+    <p data-ar="تعزل الأداة الجسم الأمامي من الخلفية وتقدّر نسبة المساحة غير الخضراء الظاهرة داخل القناع. هذه ليست نسبة شدة المرض ولا تستخدم SAM2 حاليًا." data-en="Experimental foreground isolation with a visible non-green area estimate. It is not disease severity and does not currently use SAM2.">تعزل الأداة الجسم الأمامي من الخلفية وتقدّر نسبة المساحة غير الخضراء الظاهرة داخل القناع. هذه ليست نسبة شدة المرض ولا تستخدم SAM2 حاليًا.</p>
+  </div>
+  <span class="badge warn" data-ar="تجريبي" data-en="EXPERIMENTAL">تجريبي</span>
+</section>
+<section class="tool-howto"><span><b>1</b><small data-ar="اختر صورة ورقة واضحة" data-en="Choose a clear leaf image">اختر صورة ورقة واضحة</small></span><span><b>2</b><small data-ar="شغّل عزل الورقة" data-en="Run leaf isolation">شغّل عزل الورقة</small></span><span><b>3</b><small data-ar="راجع القناع والمناطق غير الخضراء" data-en="Review the mask and non-green regions">راجع القناع والمناطق غير الخضراء</small></span></section>
+<section class="panel v8-panel" data-segmentation><div class="upload-lab"><div class="upload-lab-icon">◩</div><input class="v8-input segmentation-file" type="file" accept="image/*"><button class="btn btn-primary btn-sm run-segmentation" type="button" data-ar="عزل الورقة" data-en="Isolate leaf">عزل الورقة</button></div><div class="lab-result segmentation-output"></div></section>
+{% endblock %}

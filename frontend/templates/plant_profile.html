@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}{{ plant['nickname'] }} — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<a href="/plants" data-ar="نباتاتي" data-en="My Plants">نباتاتي</a> / {{ plant['nickname'] }}{% endblock %}
+{% block content %}
+<section class="detail-header plant-profile-header">
+  <div>
+    <span class="eyebrow"><span class="live-dot"></span><span data-ar="ملف النبتة" data-en="PLANT PROFILE">ملف النبتة</span></span>
+    <h1>{{ plant['nickname'] }}</h1>
+    <p>{{ plant['species'] }}{% if plant['location'] %} · {{ plant['location'] }}{% endif %}</p>
+    <div class="meta-line">
+      <span class="badge">{{ summary['scan_count'] }} <span data-ar="فحص" data-en="scan(s)">فحص</span></span>
+      <span class="badge">{{ summary['care_count'] }} <span data-ar="إجراء عناية" data-en="care event(s)">إجراء عناية</span></span>
+      {% if plant['environment'] %}
+      <span class="badge friendly-environment" data-environment="{{ plant['environment'] }}">{{ plant['environment'] }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="link-row">
+    <a class="btn btn-primary btn-sm" href="/predict_page?plant_id={{ plant['id'] }}" data-ar="+ فحص جديد" data-en="+ New scan">+ فحص جديد</a>
+    {% if timeline|length >= 2 %}
+    <a class="btn btn-secondary btn-sm" href="/plants/{{ plant['id'] }}/compare" data-ar="مقارنة فحصين" data-en="Compare scans">مقارنة فحصين</a>
+    {% endif %}
+    <button class="btn btn-secondary btn-sm" type="button" data-open-dialog="editPlantDialog" data-ar="تعديل الملف" data-en="Edit profile">تعديل الملف</button>
+  </div>
+</section>
+
+<div class="grid-4 platform-grid plant-profile-kpis">
+  <div class="v8-kpi {% if summary['latest'] and summary['latest']['is_healthy'] %}good{% elif summary['latest'] %}warn{% endif %}">
+    <small data-ar="الحالة الحالية" data-en="Current result">الحالة الحالية</small>
+    {% if summary['latest'] %}
+    <strong>{{ summary['latest']['parsed']['condition'] }}</strong>
+    <span>{{ summary['latest']['reliability']['ar'] }}</span>
+    {% else %}
+    <strong data-ar="بدون فحص" data-en="No scan">بدون فحص</strong>
+    {% endif %}
+  </div>
+
+  <div class="v8-kpi">
+    <small data-ar="آخر درجة للموديل" data-en="Latest model score">آخر درجة للموديل</small>
+    <strong>{% if summary['latest'] %}{{ summary['latest']['confidence'] }}{% else %}—{% endif %}</strong>
+    <span data-ar="ليست شدة المرض" data-en="Not disease severity">ليست شدة المرض</span>
+  </div>
+
+  <div class="v8-kpi">
+    <small data-ar="المتابعة القادمة" data-en="Next follow-up">المتابعة القادمة</small>
+    <strong>{{ (plant['followup_due_at'] or '—')[:10] }}</strong>
+    <span>{{ plant['followup_note'] or '' }}</span>
+  </div>
+
+  <div class="v8-kpi">
+    <small data-ar="آخر عناية" data-en="Last care event">آخر عناية</small>
+    {% if summary['last_care'] %}
+    <strong>{{ summary['last_care']['label']['ar'] }}</strong>
+    <span>{{ summary['last_care']['event_at'][:10] }}</span>
+    {% else %}
+    <strong>—</strong>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2 platform-grid" style="margin-top:12px">
+  <section class="panel v8-panel plant-overview-card">
+    {% if plant['image_name'] %}
+    <img class="detail-image" src="/media/plant/{{ plant['id'] }}" alt="{{ plant['nickname'] }}">
+    {% else %}
+    <div class="plant-profile-placeholder">🌿</div>
+    {% endif %}
+
+    <div class="plant-overview-meta">
+      <span><small data-ar="النوع" data-en="Species">النوع</small><strong>{{ plant['species'] }}</strong></span>
+      <span><small data-ar="البيئة" data-en="Environment">البيئة</small><strong class="friendly-environment" data-environment="{{ plant['environment'] or '' }}">{{ plant['environment'] or '—' }}</strong></span>
+      <span><small data-ar="منذ" data-en="Owned since">منذ</small><strong>{{ plant['acquired_at'] or plant['created_at'][:10] }}</strong></span>
+      <span><small data-ar="الموقع" data-en="Location">الموقع</small><strong>{{ plant['location'] or '—' }}</strong></span>
+    </div>
+
+    {% if plant['notes'] %}
+    <div class="notice-v8" style="margin-top:10px"><strong data-ar="ملاحظاتك:" data-en="Your notes:">ملاحظاتك:</strong> {{ plant['notes'] }}</div>
+    {% endif %}
+  </section>
+
+  <section class="panel v8-panel followup-intelligence-card">
+    <div class="section-bar compact-section-bar">
+      <div>
+        <h2 data-ar="المتابعة الذكية" data-en="Follow-up Intelligence">المتابعة الذكية</h2>
+        <p data-ar="مقارنة آخر فحصين من ناحية التصنيف وثبات إشارات النموذج، بدون تحويل فرق الثقة إلى شدة مرض." data-en="Compares the last two scans by class and model-signal stability without turning confidence differences into disease severity.">مقارنة آخر فحصين من ناحية التصنيف وثبات إشارات النموذج، بدون تحويل فرق الثقة إلى شدة مرض.</p>
+      </div>
+    </div>
+
+    {% if followup %}
+    <div class="followup-status-card {% if followup['same_class'] %}stable{% else %}changed{% endif %}">
+      <span class="followup-status-icon">{% if followup['same_class'] %}= {% else %}↻{% endif %}</span>
+      <div>
+        <small data-ar="الخلاصة" data-en="Summary">الخلاصة</small>
+        <strong data-ar="{{ followup['state_label_ar'] }}" data-en="{{ followup['state_label_en'] }}">{{ followup['state_label_ar'] }}</strong>
+        <p data-ar="{{ followup['summary_ar'] }}" data-en="{{ followup['summary_en'] }}">{{ followup['summary_ar'] }}</p>
+      </div>
+    </div>
+
+    <div class="compare-scan compare-scan-v2">
+      <a class="scan-box" href="/diagnosis/{{ followup['previous']['id'] }}">
+        <small data-ar="الفحص السابق" data-en="Previous scan">الفحص السابق</small>
+        <strong>{{ followup['previous']['parsed']['condition'] }}</strong>
+        <span>{{ followup['previous']['confidence'] }} · {{ followup['previous']['reliability']['ar'] }}</span>
+      </a>
+      <div class="arrow">←</div>
+      <a class="scan-box" href="/diagnosis/{{ followup['current']['id'] }}">
+        <small data-ar="الفحص الحالي" data-en="Current scan">الفحص الحالي</small>
+        <strong>{{ followup['current']['parsed']['condition'] }}</strong>
+        <span>{{ followup['current']['confidence'] }} · {{ followup['current']['reliability']['ar'] }}</span>
+      </a>
+    </div>
+
+    <div class="followup-signals">
+      <span><small data-ar="ثبات التشخيص الحالي" data-en="Current exact TTA">ثبات التشخيص الحالي</small><strong>{% if followup['current_exact_tta'] is not none %}{{ followup['current_exact_tta'] }}%{% else %}—{% endif %}</strong></span>
+      <span><small data-ar="ثبات نوع النبات" data-en="Plant TTA">ثبات نوع النبات</small><strong>{% if followup['current_plant_tta'] is not none %}{{ followup['current_plant_tta'] }}%{% else %}—{% endif %}</strong></span>
+      <span><small data-ar="فرق درجة الموديل" data-en="Model-score difference">فرق درجة الموديل</small><strong>{% if followup['confidence_delta'] is not none %}{{ '%+.1f'|format(followup['confidence_delta']) }} نقطة{% else %}—{% endif %}</strong></span>
+    </div>
+
+    <div class="notice-v8" style="margin-top:10px">
+      <strong data-ar="اقتراح تنظيمي لإعادة التصوير:" data-en="Organizational re-scan suggestion:">اقتراح تنظيمي لإعادة التصوير:</strong>
+      <span data-ar="بعد {{ followup['suggested_days'] }} أيام تقريبًا. هذا ليس جدول علاج زراعي." data-en="Around {{ followup['suggested_days'] }} days. This is not an agronomic treatment schedule.">بعد {{ followup['suggested_days'] }} أيام تقريبًا. هذا ليس جدول علاج زراعي.</span>
+    </div>
+
+    <a class="btn btn-primary btn-sm" style="margin-top:10px" href="/plants/{{ plant['id'] }}/compare" data-ar="فتح المقارنة الكاملة" data-en="Open full comparison">فتح المقارنة الكاملة</a>
+    {% else %}
+    <div class="empty-v8" data-ar="نحتاج فحصين على الأقل لتفعيل المتابعة الذكية." data-en="At least two scans are required to activate Follow-up Intelligence.">نحتاج فحصين على الأقل لتفعيل المتابعة الذكية.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid-2 platform-grid" style="margin-top:12px">
+  <section class="panel v8-panel">
+    <div class="section-bar compact-section-bar"><div><h2 data-ar="موعد المتابعة" data-en="Follow-up reminder">موعد المتابعة</h2><p data-ar="احفظ موعد إعادة التصوير داخل حسابك." data-en="Save the next re-scan date in your account.">احفظ موعد إعادة التصوير داخل حسابك.</p></div></div>
+
+    <form class="plant-reminder-form" data-plant-id="{{ plant['id'] }}">
+      <label class="v8-field"><span data-ar="موعد الفحص القادم" data-en="Next scan date">موعد الفحص القادم</span><input class="v8-input reminder-date" type="datetime-local" value="{{ (plant['followup_due_at'] or '')|replace(' ','T') }}"></label>
+
+      <div class="quick-followup-days">
+        <button type="button" class="quick-followup" data-days="3">3 <span data-ar="أيام" data-en="days">أيام</span></button>
+        <button type="button" class="quick-followup" data-days="7">7 <span data-ar="أيام" data-en="days">أيام</span></button>
+        <button type="button" class="quick-followup" data-days="14">14 <span data-ar="يوم" data-en="days">يوم</span></button>
+        <button type="button" class="quick-followup" data-days="30">30 <span data-ar="يوم" data-en="days">يوم</span></button>
+      </div>
+
+      <label class="v8-field" style="margin-top:8px"><span data-ar="ملاحظة المتابعة" data-en="Reminder note">ملاحظة المتابعة</span><input class="v8-input reminder-note" maxlength="500" value="{{ plant['followup_note'] or '' }}" placeholder="إعادة تصوير نفس الورقة/النبتة"></label>
+      <div class="v8-form-actions"><button class="btn btn-secondary btn-sm save-reminder" type="button" data-ar="حفظ الموعد" data-en="Save reminder">حفظ الموعد</button></div>
+    </form>
+  </section>
+
+  <section class="panel v8-panel">
+    <div class="section-bar compact-section-bar"><div><h2 data-ar="سجل العناية" data-en="Care Journal">سجل العناية</h2><p data-ar="سجل ما فعلته للنبتة حتى تربط العناية بنتائج الفحوصات عبر الزمن." data-en="Log what you did for the plant so care actions can be reviewed alongside scans over time.">سجل ما فعلته للنبتة حتى تربط العناية بنتائج الفحوصات عبر الزمن.</p></div></div>
+
+    <form id="plantCareForm" data-plant-id="{{ plant['id'] }}">
+      <div class="field-grid">
+        <label class="v8-field">
+          <span data-ar="نوع الإجراء" data-en="Care type">نوع الإجراء</span>
+          <select class="v8-select care-event-type">{% for value, ar, en in event_types %}<option value="{{ value }}" data-ar="{{ ar }}" data-en="{{ en }}">{{ ar }}</option>{% endfor %}</select>
+        </label>
+        <label class="v8-field"><span data-ar="التاريخ والوقت" data-en="Date & time">التاريخ والوقت</span><input class="v8-input care-event-at" type="datetime-local"></label>
+      </div>
+
+      <label class="v8-field"><span data-ar="ملاحظة — اختيارية" data-en="Note — optional">ملاحظة — اختيارية</span><textarea class="v8-textarea care-event-note" maxlength="1000" placeholder="مثال: رويت النبتة بكمية قليلة"></textarea></label>
+      <div class="v8-form-actions"><button class="btn btn-primary btn-sm" type="submit" data-ar="+ إضافة للسجل" data-en="+ Add to journal">+ إضافة للسجل</button></div>
+    </form>
+  </section>
+</div>
+
+<div class="section-bar"><div><h2 data-ar="الخط الزمني" data-en="Plant timeline">الخط الزمني</h2><p data-ar="فحوصات النبتة وسجل العناية في مكان واحد." data-en="Plant scans and care events in one place.">فحوصات النبتة وسجل العناية في مكان واحد.</p></div></div>
+
+<div class="timeline-tabs">
+  <button class="timeline-tab active" type="button" data-timeline-filter="all" data-ar="الكل" data-en="All">الكل</button>
+  <button class="timeline-tab" type="button" data-timeline-filter="scan" data-ar="الفحوصات" data-en="Scans">الفحوصات</button>
+  <button class="timeline-tab" type="button" data-timeline-filter="care" data-ar="العناية" data-en="Care">العناية</button>
+</div>
+
+<div class="timeline timeline-v2" id="plantCombinedTimeline">
+  {% for item in timeline %}
+  <article class="timeline-item timeline-filter-item" data-timeline-kind="scan" data-sort="{{ item['timestamp'] }}">
+    <span class="timeline-dot">AI</span>
+    <a class="timeline-card timeline-scan-card" href="/diagnosis/{{ item['id'] }}">
+      <div class="timeline-card-media"><img src="/media/diagnosis/{{ item['id'] }}" alt="" loading="lazy"></div>
+      <div><small data-ar="فحص AI" data-en="AI scan">فحص AI</small><strong>{{ item['parsed']['plant'] }} — {{ item['parsed']['condition'] }}</strong><span>{{ item['timestamp'] }} · {{ item['reliability']['ar'] }}</span></div>
+    </a>
+    <span class="timeline-score">{{ item['confidence'] }}</span>
+  </article>
+  {% endfor %}
+
+  {% for event in care_events %}
+  <article class="timeline-item timeline-filter-item" data-timeline-kind="care" data-sort="{{ event['event_at'] }}" data-care-event-id="{{ event['id'] }}">
+    <span class="timeline-dot">{{ event['label']['icon'] }}</span>
+    <div class="timeline-card care-timeline-card">
+      <div><small data-ar="سجل عناية" data-en="Care journal">سجل عناية</small><strong data-ar="{{ event['label']['ar'] }}" data-en="{{ event['label']['en'] }}">{{ event['label']['ar'] }}</strong><span>{{ event['event_at'] }}{% if event['note'] %} · {{ event['note'] }}{% endif %}</span></div>
+      <button class="icon-btn delete-care-event" type="button" data-event-id="{{ event['id'] }}" data-plant-id="{{ plant['id'] }}" title="Delete">×</button>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+{% if not timeline and not care_events %}
+<div class="empty-v8" data-ar="الخط الزمني فارغ حاليًا. أضف فحصًا أو سجل عناية." data-en="The timeline is empty. Add a scan or care event.">الخط الزمني فارغ حاليًا. أضف فحصًا أو سجل عناية.</div>
+{% endif %}
+
+<dialog id="editPlantDialog" class="v8-dialog">
+  <form id="editPlantForm" class="v8-dialog-card" data-plant-id="{{ plant['id'] }}">
+    <div class="section-bar"><div><h2 data-ar="تعديل ملف النبتة" data-en="Edit plant profile">تعديل ملف النبتة</h2></div><button class="icon-btn" type="button" data-close-dialog="editPlantDialog">×</button></div>
+    <div class="field-grid">
+      <label class="v8-field"><span data-ar="الاسم" data-en="Nickname">الاسم</span><input class="v8-input edit-nickname" value="{{ plant['nickname'] }}" maxlength="80" required></label>
+      <label class="v8-field"><span data-ar="النوع" data-en="Species">النوع</span><input class="v8-input edit-species" value="{{ plant['species'] }}" maxlength="120" required></label>
+      <label class="v8-field">
+        <span data-ar="البيئة" data-en="Environment">البيئة</span>
+        <select class="v8-select edit-environment">
+          <option value="" {% if not plant['environment'] %}selected{% endif %} data-ar="غير محدد" data-en="Not specified">غير محدد</option>
+          <option value="indoor" {% if plant['environment']=='indoor' %}selected{% endif %} data-ar="داخل المنزل" data-en="Indoor">داخل المنزل</option>
+          <option value="outdoor" {% if plant['environment']=='outdoor' %}selected{% endif %} data-ar="خارجي" data-en="Outdoor">خارجي</option>
+          <option value="greenhouse" {% if plant['environment']=='greenhouse' %}selected{% endif %} data-ar="بيت محمي" data-en="Greenhouse">بيت محمي</option>
+        </select>
+      </label>
+      <label class="v8-field"><span data-ar="موجودة عندك منذ" data-en="Owned since">موجودة عندك منذ</span><input class="v8-input edit-acquired-at" type="date" value="{{ plant['acquired_at'] or '' }}"></label>
+      <label class="v8-field"><span data-ar="الموقع" data-en="Location">الموقع</span><input class="v8-input edit-location" value="{{ plant['location'] or '' }}" maxlength="160"></label>
+    </div>
+    <label class="v8-field"><span data-ar="الملاحظات" data-en="Notes">الملاحظات</span><textarea class="v8-textarea edit-notes" maxlength="1000">{{ plant['notes'] or '' }}</textarea></label>
+    <div class="v8-form-actions">
+      <button class="btn btn-primary" type="submit" data-ar="حفظ التعديلات" data-en="Save changes">حفظ التعديلات</button>
+      <button class="btn btn-secondary" data-delete-plant="{{ plant['id'] }}" type="button" data-ar="حذف ملف النبتة" data-en="Delete plant profile">حذف ملف النبتة</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

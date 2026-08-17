@@ -1,0 +1,54 @@
+# Secrets / local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Data / models / runtime state
+*.keras
+*.h5
+*.onnx
+*.tflite
+*.npz
+*.npy
+*.pkl
+*.joblib
+*.sqlite
+*.sqlite3
+*.db
+uploads/
+database/
+models/
+datasets/
+data/
+logs/
+
+# Local/editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private implementation — defense in depth
+backend/predict.py
+backend/leaf_guard.py
+backend/gradcam_service.py
+backend/disease_catalog.py
+backend/models/
+backend/uploads/
+backend/app/services/
+ml/
+Plant Diseases Dataset/
+Plant Diseases Dataset Clean/
+Plant Diseases Dataset Quarantine/
+Plant Leaf Guard Dataset/
+guard_samples/

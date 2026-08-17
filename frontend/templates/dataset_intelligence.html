@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dataset Intelligence — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="جودة بيانات التدريب" data-en="Dataset Intelligence">جودة بيانات التدريب</span>{% endblock %}
+{% block content %}
+<section class="platform-hero"><div><span class="eyebrow" data-ar="صحة البيانات" data-en="DATA HEALTH">صحة البيانات</span><h1 data-ar="جودة بيانات التدريب والتحقق" data-en="Dataset Intelligence">جودة بيانات التدريب والتحقق</h1><p data-ar="تعرض هذه الصفحة حجم البيانات وتوازن الفئات وأداء الفئات الأضعف بلغة واضحة، بدون طباعة كائنات أو أكواد." data-en="Shows dataset size, class balance, and weaker-class performance without raw objects or code dumps.">تعرض هذه الصفحة حجم البيانات وتوازن الفئات وأداء الفئات الأضعف بلغة واضحة، بدون طباعة كائنات أو أكواد.</p></div></section>
+
+<div class="grid-4 platform-grid"><div class="v8-kpi"><small data-ar="إجمالي الصور النظيفة" data-en="Total clean images">إجمالي الصور النظيفة</small><strong>{{ dataset['total'] }}</strong></div><div class="v8-kpi"><small data-ar="صور التدريب" data-en="Training images">صور التدريب</small><strong>{{ dataset['splits'].get('train',0) }}</strong></div><div class="v8-kpi"><small data-ar="صور التحقق" data-en="Validation images">صور التحقق</small><strong>{{ dataset['splits'].get('valid',0) }}</strong></div><div class="v8-kpi"><small data-ar="عدد الفئات" data-en="Classes">عدد الفئات</small><strong>{{ dataset['classes']|length }}</strong></div></div>
+
+<div class="section-bar"><div><h2 data-ar="الفئات الأقل دعمًا في بيانات التحقق" data-en="Lowest validation support">الفئات الأقل دعمًا في بيانات التحقق</h2><p data-ar="كلما قل عدد صور التحقق، زادت الحاجة للحذر عند تفسير أداء الفئة." data-en="Classes with fewer validation examples require more caution when interpreting performance.">كلما قل عدد صور التحقق، زادت الحاجة للحذر عند تفسير أداء الفئة.</p></div></div>
+
+<div class="v8-table-wrap"><table class="v8-table friendly-table"><thead><tr><th data-ar="الفئة" data-en="Class">الفئة</th><th data-ar="تدريب" data-en="Train">تدريب</th><th data-ar="تحقق" data-en="Validation">تحقق</th><th>Precision</th><th>Recall</th><th>F1</th><th data-ar="الحالة" data-en="Health">الحالة</th></tr></thead><tbody>
+{% for c in low_support %}{% set m = c['metrics'] or {} %}
+<tr><td><span class="friendly-class-label" data-raw-class="{{ c['class_name'] }}">{{ c['class_name'] }}</span></td><td>{{ c['train'] }}</td><td>{{ c['valid'] }}</td><td>{% if m.get('precision') is not none %}{{ (m.get('precision') * 100)|round(1) }}%{% else %}—{% endif %}</td><td>{% if m.get('recall') is not none %}{{ (m.get('recall') * 100)|round(1) }}%{% else %}—{% endif %}</td><td>{% if m.get('f1_score') is not none %}{{ (m.get('f1_score') * 100)|round(1) }}%{% elif m.get('f1') is not none %}{{ (m.get('f1') * 100)|round(1) }}%{% else %}—{% endif %}</td><td><span class="badge {% if c['valid'] < 20 %}warn{% else %}good{% endif %}">{% if c['valid'] < 20 %}<span data-ar="دعم محدود" data-en="LIMITED SUPPORT">دعم محدود</span>{% else %}<span data-ar="جيد" data-en="OK">جيد</span>{% endif %}</span></td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<div class="section-bar"><div><h2 data-ar="مقاييس النموذج العامة" data-en="Overall model metrics">مقاييس النموذج العامة</h2></div></div>
+<div class="support-grid">
+  <div class="support-item"><small data-ar="دقة التحقق" data-en="Validation accuracy">دقة التحقق</small><strong>{{ metrics.get('validation_accuracy','—') }}%</strong></div>
+  <div class="support-item"><small>Top-3</small><strong>{{ metrics.get('top3_accuracy','—') }}%</strong></div>
+  <div class="support-item"><small>Macro Precision</small><strong>{{ metrics.get('macro_precision','—') }}%</strong></div>
+  <div class="support-item"><small>Macro Recall</small><strong>{{ metrics.get('macro_recall','—') }}%</strong></div>
+  <div class="support-item"><small>Macro F1</small><strong>{{ metrics.get('macro_f1','—') }}%</strong></div>
+  <div class="support-item"><small>Weighted F1</small><strong>{{ metrics.get('weighted_f1','—') }}%</strong></div>
+</div>
+{% endblock %}

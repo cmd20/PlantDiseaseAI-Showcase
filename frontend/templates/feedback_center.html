@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Feedback Center — PlantDiseaseAI{% endblock %}
+{% block breadcrumb %}<span data-ar="مركز التقييمات" data-en="Feedback Center">مركز التقييمات</span>{% endblock %}
+{% block content %}
+<section class="platform-hero">
+  <div>
+    <span class="eyebrow"><span class="live-dot"></span><span data-ar="مراقبة جودة النتائج" data-en="MODEL MONITORING">مراقبة جودة النتائج</span></span>
+    <h1 data-ar="مركز تقييمات التشخيص" data-en="Diagnosis Feedback Center">مركز تقييمات التشخيص</h1>
+    <p data-ar="تعرض هذه الصفحة رأي المستخدمين في النتائج وتساعدك على اكتشاف الحالات التي تستحق المراجعة." data-en="Review user feedback and identify diagnoses that deserve closer inspection.">تعرض هذه الصفحة رأي المستخدمين في النتائج وتساعدك على اكتشاف الحالات التي تستحق المراجعة.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="/api/v1/reports/feedback.csv" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</a>
+</section>
+
+<div class="grid-4 platform-grid">
+  <div class="v8-kpi"><small data-ar="إجمالي التقييمات" data-en="Total feedback">إجمالي التقييمات</small><strong>{{ rows|length }}</strong></div>
+  <div class="v8-kpi good"><small data-ar="صحيحة حسب المستخدم" data-en="Marked correct">صحيحة حسب المستخدم</small><strong>{{ correct }}</strong></div>
+  <div class="v8-kpi bad"><small data-ar="غير صحيحة" data-en="Marked incorrect">غير صحيحة</small><strong>{{ incorrect }}</strong></div>
+  <div class="v8-kpi"><small data-ar="نسبة قبول النتائج" data-en="Feedback acceptance">نسبة قبول النتائج</small><strong>{{ acceptance }}%</strong><span data-ar="ليست دقة اختبار رسمية" data-en="Not formal test accuracy">ليست دقة اختبار رسمية</span></div>
+</div>
+
+<div class="section-bar"><div><h2 data-ar="أسباب الاعتراض" data-en="Issue breakdown">أسباب الاعتراض</h2></div></div>
+<div class="support-grid">{% for k,v in issue_counts.items() %}<div class="support-item"><small class="friendly-issue" data-issue="{{ k }}">{{ k }}</small><strong>{{ v }}</strong></div>{% endfor %}</div>
+
+<div class="section-bar"><div><h2 data-ar="سجل التقييمات" data-en="Feedback log">سجل التقييمات</h2></div></div>
+{% if rows %}
+<div class="v8-table-wrap"><table class="v8-table">
+<thead><tr><th data-ar="الفحص" data-en="ID">الفحص</th><th data-ar="النبتة" data-en="Plant">النبتة</th><th data-ar="التشخيص" data-en="Diagnosis">التشخيص</th><th data-ar="الدرجة" data-en="Score">الدرجة</th><th data-ar="التقييم" data-en="Verdict">التقييم</th><th data-ar="سبب الاعتراض" data-en="Issue">سبب الاعتراض</th><th data-ar="الملاحظة" data-en="Comment">الملاحظة</th><th data-ar="التاريخ" data-en="Date">التاريخ</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a href="/diagnosis/{{ r['diagnosis_id'] }}">#{{ r['diagnosis_id'] }}</a></td><td>{{ r['parsed']['plant'] }}</td><td>{{ r['parsed']['condition'] }}</td><td>{{ r['confidence'] }}</td><td><span class="badge {% if r['verdict']=='correct' %}good{% else %}bad{% endif %} friendly-verdict" data-verdict="{{ r['verdict'] }}">{{ r['verdict'] }}</span></td><td><span class="friendly-issue" data-issue="{{ r['issue_type'] or '' }}">{{ r['issue_type'] or '—' }}</span></td><td>{{ r['comment'] or '—' }}</td><td>{{ r['updated_at'] }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty-v8" data-ar="لا توجد تقييمات محفوظة بعد." data-en="No feedback saved yet.">لا توجد تقييمات محفوظة بعد.</div>{% endif %}
+{% endblock %}
