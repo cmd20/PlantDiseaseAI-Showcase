@@ -19,7 +19,7 @@
 </p>
 
 PlantDiseaseAI is a full-stack AI platform for analyzing plant leaf images using deep learning.  
-It combines a production disease classifier with an independent Leaf Guard, rejection logic, Grad-CAM explainability, plant profiles, follow-up comparisons, feedback collection, and advanced AI/model-analysis tools.
+It combines a primary disease classifier with an independent Leaf Guard, rejection logic, Grad-CAM explainability, plant profiles, follow-up comparisons, feedback collection, and advanced AI/model-analysis tools.
 
 > **Project status:** Active portfolio / research project  
 > **Core stack:** Python · Flask · TensorFlow/Keras · MobileNetV2 · SQLite · JavaScript
@@ -114,7 +114,7 @@ The Smart Camera provides a guided capture workflow for obtaining a close, usabl
   <img src="docs/screenshots/smart-camera.png" alt="Smart Leaf Camera" width="1000">
 </p>
 
-The production flow preserves the Leaf Guard threshold while checking the visible frame and centered crops before deciding whether the image is suitable for diagnosis.
+The diagnosis flow preserves the Leaf Guard threshold while checking the visible frame and centered crops before deciding whether the image is suitable for diagnosis.
 
 ---
 
@@ -373,57 +373,6 @@ More details are available in [`docs/DATASET.md`](docs/DATASET.md).
 
 # 🚀 Local Setup
 
-## 1. Create a Python environment
-
-```powershell
-py -3.11 -m venv .venv
-```
-
-## 2. Upgrade pip
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-```
-
-## 3. Install project dependencies
-
-Install the runtime requirements used by the current project version.
-
-The repository also includes the platform foundation dependencies:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements\platform_final_foundation.txt
-```
-
-## 4. Runtime model files
-
-The application expects trained artifacts under:
-
-```text
-backend/models/
-```
-
-The production setup uses artifacts such as:
-
-```text
-plant_disease_model.keras
-classes.json
-training_report.json
-rejection_profile.npz
-leaf_guard.keras
-leaf_guard_config.json
-```
-
-## 5. Run locally
-
-```powershell
-.\.venv\Scripts\python.exe backend\app.py
-```
-
-Then open the local Flask address displayed in the terminal.
-
----
-
 # ⚠️ Interpretation & Limitations
 
 PlantDiseaseAI intentionally avoids several misleading interpretations:
@@ -508,3 +457,32 @@ Computer Science graduate interested in Artificial Intelligence, Machine Learnin
 No open-source license has been selected yet.
 
 Until a license is explicitly added, normal copyright rules apply.
+
+
+# ðŸ”’ Public Showcase
+
+This repository is intended for **portfolio and technical-review purposes**.
+
+The complete runnable implementation is maintained privately and intentionally excludes:
+
+- core AI inference and training implementation
+- trained model artifacts
+- private backend service logic
+- datasets and runtime databases
+- production configuration and secrets
+
+The screenshots, documented architecture, model metrics, supported capabilities, and public interface code are provided to demonstrate the scope and engineering work of the project.
+
+Additional implementation details can be shared privately for recruitment or technical review.
+
+---
+
+---
+
+# ðŸ“š Documentation
+
+- [Source Availability](docs/SOURCE_AVAILABILITY.md)
+- [Security Policy](SECURITY.md)
+- [Copyright & Source Availability](COPYRIGHT.md)
+
+> Detailed private implementation documentation is maintained with the full project repository.
