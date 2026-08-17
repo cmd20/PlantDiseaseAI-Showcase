@@ -8,7 +8,7 @@
 > **Copyright:** © 2026 Khaled Alabaiwi. No license is granted for reuse, redistribution,
 > or derivative works unless explicit written permission is provided.
 >
-\n# PlantDiseaseAI 🌿
+# PlantDiseaseAI 🌿
 
 <p align="center">
   <strong>AI-powered plant disease diagnosis, explainability, plant tracking, and model-quality analysis.</strong>
@@ -315,7 +315,9 @@ Reviewed feedback can later support retraining candidates.
 
 ---
 
-# 📁 Project Structure
+# Full Project Architecture
+
+> **Architecture note:** The structure below represents the complete private project architecture. Core implementation files, model artifacts, datasets, databases, and private services are intentionally omitted from this public showcase.
 
 ```text
 PlantDiseaseAI/
@@ -367,11 +369,26 @@ Dataset preparation included:
 - class-coverage verification
 - quarantine of problematic samples
 
-More details are available in [`docs/DATASET.md`](docs/DATASET.md).
 
 ---
 
-# 🚀 Local Setup
+# Public Showcase
+
+This repository is intended for **portfolio and technical-review purposes**.
+
+The complete runnable implementation is maintained privately. This public showcase intentionally excludes:
+
+- core AI inference and training implementation
+- trained model artifacts
+- private backend service logic
+- datasets and runtime databases
+- production configuration and secrets
+
+The screenshots, documented architecture, model metrics, supported capabilities, and public interface code are provided to demonstrate the scope and engineering work of the project.
+
+Additional implementation details can be shared privately for recruitment or technical review.
+
+---
 
 # ⚠️ Interpretation & Limitations
 
@@ -434,13 +451,13 @@ Optional research models such as DINOv3, SAM2, and vision-language models will b
 
 ---
 
-# 📚 Documentation
+# Documentation
 
-- [Architecture](docs/architecture.md)
-- [Model Card](docs/MODEL_CARD.md)
-- [Dataset Notes](docs/DATASET.md)
-- [Project Structure](docs/PROJECT_STRUCTURE.md)
-- [GitHub Release Checklist](docs/GITHUB_RELEASE_CHECKLIST.md)
+- [Source Availability](docs/SOURCE_AVAILABILITY.md)
+- [Security Policy](SECURITY.md)
+- [Copyright & Source Availability](COPYRIGHT.md)
+
+> Detailed private implementation documentation is maintained with the full project repository.
 
 ---
 
@@ -457,32 +474,3 @@ Computer Science graduate interested in Artificial Intelligence, Machine Learnin
 No open-source license has been selected yet.
 
 Until a license is explicitly added, normal copyright rules apply.
-
-
-# ðŸ”’ Public Showcase
-
-This repository is intended for **portfolio and technical-review purposes**.
-
-The complete runnable implementation is maintained privately and intentionally excludes:
-
-- core AI inference and training implementation
-- trained model artifacts
-- private backend service logic
-- datasets and runtime databases
-- production configuration and secrets
-
-The screenshots, documented architecture, model metrics, supported capabilities, and public interface code are provided to demonstrate the scope and engineering work of the project.
-
-Additional implementation details can be shared privately for recruitment or technical review.
-
----
-
----
-
-# ðŸ“š Documentation
-
-- [Source Availability](docs/SOURCE_AVAILABILITY.md)
-- [Security Policy](SECURITY.md)
-- [Copyright & Source Availability](COPYRIGHT.md)
-
-> Detailed private implementation documentation is maintained with the full project repository.
